@@ -2,12 +2,13 @@ import React, { useState, useEffect } from "react";
 import { Sector, Transport, SafetyAlert, AuditLog, UserSession, SystemHealth } from "../types";
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, LineChart, Line } from "recharts";
 import { 
-  ShieldAlert, Radio, Shield, Key, Eye, HelpCircle, AlertCircle, CheckCircle, 
-  Download, Database, Server, Cpu, Activity, Wifi, WifiOff, Users, ArrowRight 
+  ShieldAlert, Radio, Shield, Key, Eye, HelpCircle, AlertCircle, CheckCircle, Camera,
+  Download, Database, Server, Cpu, Activity, Wifi, WifiOff, Users, ArrowRight, Bot, Send
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { decryptData } from "../lib/encryption";
 import StadiumMap from "./StadiumMap";
+import WebcamCrowdDetection from "./WebcamCrowdDetection";
 
 interface StaffDashboardProps {
   sectors: Sector[];
@@ -69,6 +70,36 @@ export default function StaffDashboard({
   const [scanResult, setScanResult] = useState<any>(null);
   const [scanLoading, setScanLoading] = useState(false);
 
+  // Ops Copilot
+  const [copilotInput, setCopilotInput] = useState("");
+  const [copilotResponse, setCopilotResponse] = useState<string | null>(null);
+  const [isCopilotLoading, setIsCopilotLoading] = useState(false);
+
+  const handleCopilotSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!copilotInput.trim()) return;
+
+    setIsCopilotLoading(true);
+    try {
+      const res = await fetch("/api/gemini/assist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          message: copilotInput,
+          selectedLanguage: "English",
+          context: "You are the Ops Copilot for FIFA 2026. The user is a Staff Command operator asking about stadium operations, bottlenecks, or telemetry. Provide brief, actionable answers with mitigation steps."
+        })
+      });
+      const data = await res.json();
+      setCopilotResponse(data.reply);
+      setCopilotInput("");
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsCopilotLoading(false);
+    }
+  };
+
   // Offline mode state
   const [isOffline, setIsOffline] = useState(false);
   const [queuedScans, setQueuedScans] = useState<any[]>([]);
@@ -88,6 +119,46 @@ export default function StaffDashboard({
     apiVersions: { auth: "OAuth2.0-MFA", gateway: "E2EE-gRPC" }
   });
   const [chartHistory, setChartHistory] = useState<PerformanceTick[]>([]);
+
+  // GenAI Assistant state
+  const [aiQuery, setAiQuery] = useState("");
+  const [aiResponse, setAiResponse] = useState("Based on current sensor data, I am analyzing crowd dynamics, transit optimizations, and safety protocols. How can I assist you with stadium operations?");
+  const [isAiLoading, setIsAiLoading] = useState(false);
+
+  const handleAiSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!aiQuery.trim() || isAiLoading) return;
+    
+    setIsAiLoading(true);
+    const query = aiQuery;
+    setAiQuery("");
+    
+    try {
+      const response = await fetch("/api/gemini/assist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: query,
+          selectedLanguage: "English",
+          context: {
+            role: session.role,
+            userName: session.operatorName
+          }
+        })
+      });
+
+      const data = await response.json();
+      if (data.success) {
+        setAiResponse(data.text);
+      } else {
+        setAiResponse(`Error: ${data.error}`);
+      }
+    } catch (err) {
+      setAiResponse("Network error communicating with GenAI.");
+    } finally {
+      setIsAiLoading(false);
+    }
+  };
 
   // Enforce validation scan from beamed ticket state
   useEffect(() => {
@@ -275,7 +346,7 @@ export default function StaffDashboard({
             className={`px-3 py-2 text-xs font-mono font-bold rounded-lg border transition-all flex items-center gap-2 cursor-pointer ${
               isOffline 
                 ? "bg-amber-950/20 border-amber-900 text-amber-400"
-                : "bg-blue-950/20 border-blue-900 text-blue-400"
+                : "bg-blue-950/20 border-blue-900 text-blue-300"
             }`}
           >
             {isOffline ? (
@@ -285,7 +356,7 @@ export default function StaffDashboard({
               </>
             ) : (
               <>
-                <Wifi className="h-4 w-4 text-blue-400 animate-pulse" />
+                <Wifi className="h-4 w-4 text-blue-300 animate-pulse" />
                 <span>ONLINE (Cloud Sync Connected)</span>
               </>
             )}
@@ -304,7 +375,7 @@ export default function StaffDashboard({
         <div className="bg-[#0a0d14] border border-white/10 rounded-xl p-4 shadow-md">
           <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold">Total Scanned Tickets</span>
           <p className="text-2xl font-black font-mono text-white mt-1">{(ticketStats.totalScanned + queuedScans.length).toLocaleString()}</p>
-          <div className="mt-2 text-[10px] text-blue-400 font-mono">
+          <div className="mt-2 text-[10px] text-blue-300 font-mono">
             Uptime Session checkins
           </div>
         </div>
@@ -348,6 +419,46 @@ export default function StaffDashboard({
 
         {/* CONTROLS */}
         <div className="lg:col-span-5 flex flex-col gap-6">
+
+          {/* OPS COPILOT */}
+          <div className="bg-[#0a0d14] border border-blue-900/40 rounded-xl p-5 shadow-lg flex flex-col h-[300px]">
+            <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-3">
+              <div>
+                <h3 className="text-md font-bold text-white flex items-center gap-1.5">
+                  <Bot className="h-4 w-4 text-blue-400" />
+                  <span>Ops Copilot (AI Triage)</span>
+                </h3>
+                <p className="text-[10px] text-slate-400 mt-0.5">Ask "which gates are over 80%?" for mitigations.</p>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto bg-[#05070a] rounded border border-white/5 p-3 mb-3 text-xs space-y-3">
+              {copilotResponse ? (
+                <div className="bg-[#0a0d14] border border-blue-900/60 text-blue-100 p-2 rounded">
+                  <p className="whitespace-pre-wrap">{copilotResponse}</p>
+                </div>
+              ) : (
+                <p className="text-slate-500 italic text-center mt-10">AI Copilot standing by. Ask about bottlenecks or safety telemetry.</p>
+              )}
+            </div>
+
+            <form onSubmit={handleCopilotSubmit} className="flex gap-2">
+              <input
+                type="text"
+                value={copilotInput}
+                onChange={(e) => setCopilotInput(e.target.value)}
+                placeholder="Ask Ops Copilot..."
+                className="flex-1 bg-[#05070a] border border-white/10 rounded px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
+              />
+              <button
+                type="submit"
+                disabled={isCopilotLoading || !copilotInput.trim()}
+                className="bg-blue-600 hover:bg-blue-500 disabled:bg-[#0a0d14] text-white rounded px-3 flex items-center justify-center transition"
+              >
+                {isCopilotLoading ? <Activity className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              </button>
+            </form>
+          </div>
           
           {/* SECURE INCIDENT DISPATCH */}
           <div className="bg-[#0a0d14] border border-white/10 rounded-xl p-5 shadow-lg">
@@ -514,6 +625,94 @@ export default function StaffDashboard({
             )}
           </div>
 
+          {/* GENAI ASSISTANT */}
+          <div className="bg-[#0a0d14] border border-white/10 rounded-xl p-5 shadow-lg">
+            <div className="flex justify-between items-center mb-3">
+              <h3 className="text-md font-bold text-white flex items-center gap-2">
+                <span className="text-blue-400">✨</span>
+                <span>Operations GenAI Assistant</span>
+              </h3>
+              <div className="flex items-center gap-1.5 text-[9px] bg-[#05070a] px-2 py-1 rounded text-blue-300 font-mono border border-white/10">
+                <span className="w-1.5 h-1.5 rounded-full bg-blue-300 animate-pulse"></span>
+                Live Context
+              </div>
+            </div>
+            
+            <div className="bg-[#05070a] border border-white/10 rounded-lg p-3 mb-3 h-[120px] overflow-y-auto custom-scrollbar">
+              <div className="text-[11px] text-slate-300 font-sans leading-relaxed">
+                {isAiLoading ? (
+                  <span className="text-slate-500 italic animate-pulse">Synthesizing telemetry data and operations heuristics...</span>
+                ) : (
+                  <span className="italic">"{aiResponse}"</span>
+                )}
+              </div>
+            </div>
+            
+            <form onSubmit={handleAiSubmit} className="flex items-center gap-2">
+              <input
+                type="text"
+                value={aiQuery}
+                onChange={(e) => setAiQuery(e.target.value)}
+                placeholder="Type operational query..."
+                disabled={isAiLoading}
+                className="flex-1 bg-[#05070a] border border-white/10 px-3 py-2 rounded text-[11px] text-slate-300 uppercase tracking-wide focus:outline-none focus:border-blue-500 disabled:opacity-50"
+              />
+              <button 
+                type="submit"
+                disabled={isAiLoading || !aiQuery.trim()}
+                className="w-8 h-8 flex items-center justify-center bg-blue-600 hover:bg-blue-500 disabled:bg-[#0a0d14] rounded text-white transition cursor-pointer"
+              >
+                <span className="text-[12px]">✨</span>
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+
+      {/* WEBCAM CROWD DETECTION */}
+      <WebcamCrowdDetection />
+
+      {/* SUSTAINABILITY METRICS */}
+      <div className="bg-[#0a0d14] border border-emerald-900/40 rounded-xl p-5 shadow-lg mb-6">
+        <div className="flex items-center justify-between mb-4 border-b border-white/10 pb-3">
+          <div>
+            <h3 className="text-md font-bold text-white flex items-center gap-2">
+              <span className="text-emerald-400">🌱</span>
+              <span>Live Sustainability & ESG Telemetry</span>
+            </h3>
+            <p className="text-xs text-slate-400 mt-0.5">Real-time waste diversion, renewable energy usage, and CO₂ savings tracking.</p>
+          </div>
+          <span className="text-[9px] bg-emerald-950/40 border border-emerald-900/60 text-emerald-400 font-mono py-1 px-2 rounded">
+            Target: Net Zero
+          </span>
+        </div>
+        
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="bg-[#05070a] border border-white/5 rounded-lg p-4 flex flex-col justify-center">
+             <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block mb-1">Waste Diversion Rate</span>
+             <div className="flex items-end gap-2">
+               <span className="text-3xl font-black text-emerald-400">86.4</span>
+               <span className="text-xs text-slate-400 mb-1">%</span>
+             </div>
+             <p className="text-[10px] text-slate-400 mt-2">Compost & Recycling vs Landfill.</p>
+          </div>
+          <div className="bg-[#05070a] border border-white/5 rounded-lg p-4 flex flex-col justify-center">
+             <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block mb-1">Renewable Energy Grid</span>
+             <div className="flex items-end gap-2">
+               <span className="text-3xl font-black text-blue-400">92.1</span>
+               <span className="text-xs text-slate-400 mb-1">%</span>
+             </div>
+             <p className="text-[10px] text-slate-400 mt-2">Solar & Wind sources active.</p>
+          </div>
+          <div className="bg-[#05070a] border border-white/5 rounded-lg p-4 flex flex-col justify-center">
+             <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block mb-1">CO₂ Offset (Session)</span>
+             <div className="flex items-end gap-2">
+               <span className="text-3xl font-black text-white">42.5</span>
+               <span className="text-xs text-slate-400 mb-1">tons</span>
+             </div>
+             <p className="text-[10px] text-slate-400 mt-2">Emissions saved via smart transit.</p>
+          </div>
         </div>
       </div>
 
@@ -656,7 +855,7 @@ export default function StaffDashboard({
                   <td className="p-3 font-mono max-w-[140px] truncate text-slate-500" title={log.encryptedPayload}>
                     {log.encryptedPayload}
                   </td>
-                  <td className="p-3 text-blue-400 font-bold">
+                  <td className="p-3 text-blue-300 font-bold">
                     sha2026_{log.integrityHash}
                   </td>
                   <td className="p-3 text-right">
@@ -669,7 +868,7 @@ export default function StaffDashboard({
                       </button>
                       
                       {decryptedLogTexts[log.id] && (
-                        <span className="block text-[10px] bg-blue-950/20 border border-blue-900/60 text-blue-400 px-2 py-1 rounded max-w-[200px] break-all text-left animate-fade-in">
+                        <span className="block text-[10px] bg-blue-950/20 border border-blue-900/60 text-blue-300 px-2 py-1 rounded max-w-[200px] break-all text-left animate-fade-in">
                           {decryptedLogTexts[log.id]}
                         </span>
                       )}

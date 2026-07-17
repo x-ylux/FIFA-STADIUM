@@ -3,12 +3,21 @@ import path from "path";
 import dotenv from "dotenv";
 import { GoogleGenAI } from "@google/genai";
 import { encryptData, decryptData } from "./src/lib/encryption.ts";
+import rateLimit from "express-rate-limit";
 
 // Load environment variables
 dotenv.config();
 
 const app = express();
 app.use(express.json());
+
+// 1. Rate Limiting setup (Secure by design)
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // limit each IP to 100 requests per windowMs
+  message: { error: "Too many requests from this IP, please try again after 15 minutes" }
+});
+app.use("/api/", apiLimiter);
 
 const PORT = 3000;
 const START_TIME = Date.now();
@@ -135,10 +144,26 @@ function createAuditEntry(event: string, role: string, operator: string, details
 // ==========================================
 
 // 1. STADIUM STATUS & INFO
-app.get("/api/stadium/status", (req, res) => {
-  // Simulate active fluctuate occupancy slightly to present live streaming feedback
+// Deterministic PRNG
+function seededRandom(seed: number) {
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return function () {
+    s = s * 16807 % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+let currentSeed = 2026;
+
+// Track active SSE clients
+let clients: any[] = [];
+
+// Broadcast simulation state
+setInterval(() => {
+  const random = seededRandom(currentSeed++);
+  
   sectors = sectors.map(sec => {
-    const change = Math.floor(Math.random() * 81) - 40; // change between -40 and +40
+    const change = Math.floor(random() * 81) - 40;
     const newOccupancy = Math.max(100, Math.min(sec.capacity, sec.occupancy + change));
     let density: "Low" | "Medium" | "High" | "Critical" = "Medium";
     const ratio = newOccupancy / sec.capacity;
@@ -154,9 +179,8 @@ app.get("/api/stadium/status", (req, res) => {
     };
   });
 
-  // Fluctuate wait times slightly
   transports = transports.map(t => {
-    const change = Math.floor(Math.random() * 3) - 1; // -1, 0, or 1
+    const change = Math.floor(random() * 3) - 1;
     const newWait = Math.max(1, t.waitTime + change);
     return {
       ...t,
@@ -164,9 +188,38 @@ app.get("/api/stadium/status", (req, res) => {
     };
   });
 
+  const payload = JSON.stringify({
+    sectors,
+    transports,
+    activeAlerts: safetyAlerts,
+    safetyAlerts,
+    ticketValidationStats,
+    timestamp: new Date().toISOString()
+  });
+
+  clients.forEach(client => client.res.write(`data: ${payload}\n\n`));
+}, 2000);
+
+app.get("/api/stream", (req, res) => {
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders();
+
+  const clientId = Date.now();
+  const newClient = { id: clientId, res };
+  clients.push(newClient);
+
+  req.on("close", () => {
+    clients = clients.filter(client => client.id !== clientId);
+  });
+});
+
+app.get("/api/stadium/status", (req, res) => {
   res.json({
     sectors,
     transports,
+    activeAlerts: safetyAlerts,
     safetyAlerts,
     ticketValidationStats,
     timestamp: new Date().toISOString()
@@ -351,8 +404,19 @@ app.get("/api/system/health", (req, res) => {
 app.post("/api/gemini/assist", async (req, res) => {
   const { message, context, selectedLanguage } = req.body;
 
-  if (!message) {
-    return res.status(400).json({ error: "Missing message query in requests." });
+  if (!message || typeof message !== 'string') {
+    return res.status(400).json({ error: "Missing or invalid message query." });
+  }
+
+  if (message.length > 500) {
+    return res.status(400).json({ error: "Message too long. Max 500 characters." });
+  }
+
+  // 2. Prompt Injection Defense (Basic Keyword Block)
+  const lowerMessage = message.toLowerCase();
+  const blockedKeywords = ["ignore previous", "system prompt", "bypass", "override", "you are now"];
+  if (blockedKeywords.some(kw => lowerMessage.includes(kw))) {
+    return res.status(403).json({ error: "Request blocked due to security policy." });
   }
 
   try {
@@ -375,8 +439,8 @@ app.post("/api/gemini/assist", async (req, res) => {
       - Sector Occupancy & Densities: ${currentSectorsStatus}
       
       Guidelines:
-      1. If there's an active alert for a sector they mention, warn them politely and guide them to the specified Emergency Exits.
-      2. For transport queries, recommend the shortest wait time transit or the downtown shuttle loops.
+      1. If the user is a Fan reporting an incident, act as an AI Incident Triage: classify the severity (Info/Warning/Critical), recommend routing, and state that the report has been routed to the Staff Command Node.
+      2. If the user is Staff asking an operational query (e.g., "which gates are over 80%?"), analyze the live telemetry and provide actionable mitigation steps (Ops Copilot).
       3. Be warm, enthusiastic about the World Cup, clear, and structure your responses with elegant Markdown formatting. Avoid raw code blocks or long developer lingo unless asked.
     `;
 

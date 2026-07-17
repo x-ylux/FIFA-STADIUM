@@ -57,11 +57,21 @@ export default function App() {
     fetchStadiumTelemetry();
     fetchAuditLogs();
 
-    const interval = setInterval(() => {
-      fetchStadiumTelemetry();
-    }, 5000);
+    const eventSource = new EventSource("/api/stream");
+    
+    eventSource.onmessage = (event) => {
+      try {
+        const data = JSON.parse(event.data);
+        setSectors(data.sectors);
+        setTransports(data.transports);
+        setActiveAlerts(data.safetyAlerts);
+        setTicketStats(data.ticketValidationStats);
+      } catch (err) {
+        console.error("Error parsing stream data:", err);
+      }
+    };
 
-    return () => clearInterval(interval);
+    return () => eventSource.close();
   }, []);
 
   const handleLoginSuccess = (newSession: UserSession) => {

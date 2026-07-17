@@ -75,7 +75,7 @@ export default function AuthMFA({ onLoginSuccess }: AuthMFAProps) {
             <ShieldCheck className="h-8 w-8" />
           </div>
           <h1 className="text-2xl font-bold text-white tracking-tight">MetLife Stadium NYC/NJ</h1>
-          <p className="text-xs text-blue-400 font-mono mt-1 uppercase tracking-widest leading-none">FIFA World Cup 2026 Gateways</p>
+          <p className="text-xs text-blue-300 font-mono mt-1 uppercase tracking-widest leading-none">FIFA World Cup 2026 Gateways</p>
         </div>
 
         <AnimatePresence mode="wait">
