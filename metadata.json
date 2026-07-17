@@ -1,0 +1,6 @@
+{
+  "name": "FIFA World Cup 2026 - Stadium Command & Fan Experience",
+  "description": "GenAI-enabled command center and fan companion app for streamlining crowd flows, real-time safety, transport wait times, and interactive operations at FIFA World Cup 2026.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
