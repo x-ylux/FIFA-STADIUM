@@ -47,291 +47,298 @@ export default function WebcamCrowdDetection() {
     const visited = new Uint8Array(numCells);
     const queue = new Int32Array(numCells);
 
-    const processFrame = () => {
+    let lastTimestamp = 0;
+
+    const processFrame = (now: number) => {
       if (!isStreaming) return;
 
-      const video = videoRef.current;
-      if (video && video.readyState === video.HAVE_ENOUGH_DATA && ctx) {
-        try {
-          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-          const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-          const data = imgData.data;
+      // Throttle analysis to 10 FPS (every 100ms) to maximize performance and CPU efficiency
+      if (now - lastTimestamp >= 100) {
+        lastTimestamp = now;
 
-          // Efficiently clear previous frames' analysis allocations
-          skinCounts.fill(0);
-          motionCounts.fill(0);
-          activeGrid.fill(0);
-          visited.fill(0);
+        const video = videoRef.current;
+        if (video && video.readyState === video.HAVE_ENOUGH_DATA && ctx) {
+          try {
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const data = imgData.data;
 
-          let totalMotionPixels = 0;
-          let totalCheckedPixels = 0;
+            // Efficiently clear previous frames' analysis allocations
+            skinCounts.fill(0);
+            motionCounts.fill(0);
+            activeGrid.fill(0);
+            visited.fill(0);
 
-          // Standardized, high-selectivity RGB skin color detection
-          const isSkinColor = (r: number, g: number, b: number) => {
-            return r > 95 && g > 40 && b > 20 &&
-                   r > g && r > b &&
-                   (r - g > 15) &&
-                   (Math.max(r, g, b) - Math.min(r, g, b) > 15);
-          };
+            let totalMotionPixels = 0;
+            let totalCheckedPixels = 0;
 
-          for (let y = 0; y < canvas.height; y += 2) {
-            for (let x = 0; x < canvas.width; x += 2) {
-              const idx = (y * canvas.width + x) * 4;
-              const r = data[idx];
-              const g = data[idx + 1];
-              const b = data[idx + 2];
+            // Standardized, high-selectivity RGB skin color detection
+            const isSkinColor = (r: number, g: number, b: number) => {
+              return r > 95 && g > 40 && b > 20 &&
+                     r > g && r > b &&
+                     (r - g > 15) &&
+                     (Math.max(r, g, b) - Math.min(r, g, b) > 15);
+            };
 
-              const isSkin = isSkinColor(r, g, b);
-              let isMotion = false;
+            for (let y = 0; y < canvas.height; y += 2) {
+              for (let x = 0; x < canvas.width; x += 2) {
+                const idx = (y * canvas.width + x) * 4;
+                const r = data[idx];
+                const g = data[idx + 1];
+                const b = data[idx + 2];
 
-              if (prevData) {
-                const pr = prevData[idx];
-                const pg = prevData[idx + 1];
-                const pb = prevData[idx + 2];
-                const diff = Math.abs(r - pr) + Math.abs(g - pg) + Math.abs(b - pb);
-                // Dynamically scaled sensitivity threshold via ref
-                isMotion = diff > (sensitivityRef.current * 2.2);
-              }
+                const isSkin = isSkinColor(r, g, b);
+                let isMotion = false;
 
-              const colIdx = Math.min(Math.floor(x / cellWidth), cols - 1);
-              const rowIdx = Math.min(Math.floor(y / cellHeight), rows - 1);
-              const cellIdx = rowIdx * cols + colIdx;
+                if (prevData) {
+                  const pr = prevData[idx];
+                  const pg = prevData[idx + 1];
+                  const pb = prevData[idx + 2];
+                  const diff = Math.abs(r - pr) + Math.abs(g - pg) + Math.abs(b - pb);
+                  // Dynamically scaled sensitivity threshold via ref
+                  isMotion = diff > (sensitivityRef.current * 2.2);
+                }
 
-              totalCheckedPixels++;
+                const colIdx = Math.min(Math.floor(x / cellWidth), cols - 1);
+                const rowIdx = Math.min(Math.floor(y / cellHeight), rows - 1);
+                const cellIdx = rowIdx * cols + colIdx;
 
-              if (isSkin) {
-                skinCounts[cellIdx]++;
-              }
-              if (isMotion) {
-                motionCounts[cellIdx]++;
-                totalMotionPixels++;
+                totalCheckedPixels++;
+
+                if (isSkin) {
+                  skinCounts[cellIdx]++;
+                }
+                if (isMotion) {
+                  motionCounts[cellIdx]++;
+                  totalMotionPixels++;
+                }
               }
             }
-          }
 
-          // Store frame for the next frame motion delta
-          if (!prevData || prevData.length !== data.length) {
-            prevData = new Uint8ClampedArray(data.length);
-          }
-          prevData.set(data);
-
-          // Global motion suppression: if > 35% of the scene has motion (camera shaking or auto exposure gain),
-          // suppress motion feedback on this frame to prevent massive false positives.
-          const isGlobalLightingShift = totalMotionPixels > (totalCheckedPixels * 0.35);
-
-          // Grid active threshold
-          for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-              const idx = r * cols + c;
-              const hasSkin = skinCounts[idx] >= 3;
-              const hasMotion = !isGlobalLightingShift && (motionCounts[idx] >= 3);
-              activeGrid[idx] = (hasMotion || hasSkin) ? 1 : 0;
+            // Store frame for the next frame motion delta
+            if (!prevData || prevData.length !== data.length) {
+              prevData = new Uint8ClampedArray(data.length);
             }
-          }
+            prevData.set(data);
 
-          // Connected Component Labeling via Breadth-First Search using pre-allocated flat arrays
-          const currentClusters: Array<{
-            left: number;
-            top: number;
-            width: number;
-            height: number;
-            motionCells: number;
-            skinCells: number;
-            totalCells: number;
-          }> = [];
+            // Global motion suppression: if > 35% of the scene has motion (camera shaking or auto exposure gain),
+            // suppress motion feedback on this frame to prevent massive false positives.
+            const isGlobalLightingShift = totalMotionPixels > (totalCheckedPixels * 0.35);
 
-          for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-              const startIdx = r * cols + c;
-              if (activeGrid[startIdx] === 1 && visited[startIdx] === 0) {
-                let head = 0;
-                let tail = 0;
-                queue[tail++] = startIdx;
-                visited[startIdx] = 1;
-                
-                const clusterCells: number[] = [];
+            // Grid active threshold
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                const idx = r * cols + c;
+                const hasSkin = skinCounts[idx] >= 3;
+                const hasMotion = !isGlobalLightingShift && (motionCounts[idx] >= 3);
+                activeGrid[idx] = (hasMotion || hasSkin) ? 1 : 0;
+              }
+            }
 
-                while (head < tail) {
-                  const currIdx = queue[head++];
-                  clusterCells.push(currIdx);
+            // Connected Component Labeling via Breadth-First Search using pre-allocated flat arrays
+            const currentClusters: Array<{
+              left: number;
+              top: number;
+              width: number;
+              height: number;
+              motionCells: number;
+              skinCells: number;
+              totalCells: number;
+            }> = [];
 
-                  const currR = Math.floor(currIdx / cols);
-                  const currC = currIdx % cols;
+            for (let r = 0; r < rows; r++) {
+              for (let c = 0; c < cols; c++) {
+                const startIdx = r * cols + c;
+                if (activeGrid[startIdx] === 1 && visited[startIdx] === 0) {
+                  let head = 0;
+                  let tail = 0;
+                  queue[tail++] = startIdx;
+                  visited[startIdx] = 1;
+                  
+                  const clusterCells: number[] = [];
 
-                  for (let dr = -1; dr <= 1; dr++) {
-                    for (let dc = -1; dc <= 1; dc++) {
-                      if (dr === 0 && dc === 0) continue;
-                      const nr = currR + dr;
-                      const nc = currC + dc;
-                      if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
-                        const nIdx = nr * cols + nc;
-                        if (activeGrid[nIdx] === 1 && visited[nIdx] === 0) {
-                          visited[nIdx] = 1;
-                          queue[tail++] = nIdx;
+                  while (head < tail) {
+                    const currIdx = queue[head++];
+                    clusterCells.push(currIdx);
+
+                    const currR = Math.floor(currIdx / cols);
+                    const currC = currIdx % cols;
+
+                    for (let dr = -1; dr <= 1; dr++) {
+                      for (let dc = -1; dc <= 1; dc++) {
+                        if (dr === 0 && dc === 0) continue;
+                        const nr = currR + dr;
+                        const nc = currC + dc;
+                        if (nr >= 0 && nr < rows && nc >= 0 && nc < cols) {
+                          const nIdx = nr * cols + nc;
+                          if (activeGrid[nIdx] === 1 && visited[nIdx] === 0) {
+                            visited[nIdx] = 1;
+                            queue[tail++] = nIdx;
+                          }
                         }
                       }
                     }
                   }
-                }
 
-                // Minimum cluster size to ignore isolated noise
-                if (clusterCells.length >= 2) {
-                  let minC = cols;
-                  let maxC = 0;
-                  let minR = rows;
-                  let maxR = 0;
-                  let motionCells = 0;
-                  let skinCells = 0;
+                  // Minimum cluster size to ignore isolated noise
+                  if (clusterCells.length >= 2) {
+                    let minC = cols;
+                    let maxC = 0;
+                    let minR = rows;
+                    let maxR = 0;
+                    let motionCells = 0;
+                    let skinCells = 0;
 
-                  for (let i = 0; i < clusterCells.length; i++) {
-                    const cellIdx = clusterCells[i];
-                    const cellR = Math.floor(cellIdx / cols);
-                    const cellC = cellIdx % cols;
+                    for (let i = 0; i < clusterCells.length; i++) {
+                      const cellIdx = clusterCells[i];
+                      const cellR = Math.floor(cellIdx / cols);
+                      const cellC = cellIdx % cols;
 
-                    if (cellC < minC) minC = cellC;
-                    if (cellC > maxC) maxC = cellC;
-                    if (cellR < minR) minR = cellR;
-                    if (cellR > maxR) maxR = cellR;
+                      if (cellC < minC) minC = cellC;
+                      if (cellC > maxC) maxC = cellC;
+                      if (cellR < minR) minR = cellR;
+                      if (cellR > maxR) maxR = cellR;
 
-                    if (motionCounts[cellIdx] >= 3) motionCells++;
-                    if (skinCounts[cellIdx] >= 3) skinCells++;
+                      if (motionCounts[cellIdx] >= 3) motionCells++;
+                      if (skinCounts[cellIdx] >= 3) skinCells++;
+                    }
+
+                    const left = (minC / cols) * 100;
+                    const top = (minR / rows) * 100;
+                    const width = ((maxC - minC + 1) / cols) * 100;
+                    const height = ((maxR - minR + 1) / rows) * 100;
+
+                    currentClusters.push({
+                      left,
+                      top,
+                      width,
+                      height,
+                      motionCells,
+                      skinCells,
+                      totalCells: clusterCells.length
+                    });
                   }
+                }
+              }
+            }
 
-                  const left = (minC / cols) * 100;
-                  const top = (minR / rows) * 100;
-                  const width = ((maxC - minC + 1) / cols) * 100;
-                  const height = ((maxR - minR + 1) / rows) * 100;
+            // Match current clusters to tracked boxes
+            const prevTracked = trackedBoxesRef.current;
+            const updatedTracked: typeof prevTracked = [];
+            const matchedCurrentIndices = new Set<number>();
 
-                  currentClusters.push({
-                    left,
-                    top,
-                    width,
-                    height,
-                    motionCells,
-                    skinCells,
-                    totalCells: clusterCells.length
+            for (let bIdx = 0; bIdx < prevTracked.length; bIdx++) {
+              const box = prevTracked[bIdx];
+              let bestClusterIdx = -1;
+              let minDistance = 35; // Maximum distance to associate frame-to-frame (in % coords)
+
+              const boxCx = box.x + box.w / 2;
+              const boxCy = box.y + box.h / 2;
+
+              for (let i = 0; i < currentClusters.length; i++) {
+                if (matchedCurrentIndices.has(i)) continue;
+                const cl = currentClusters[i];
+                const clCx = cl.left + cl.width / 2;
+                const clCy = cl.top + cl.height / 2;
+
+                const dist = Math.sqrt(Math.pow(boxCx - clCx, 2) + Math.pow(boxCy - clCy, 2));
+                if (dist < minDistance) {
+                  minDistance = dist;
+                  bestClusterIdx = i;
+                }
+              }
+
+              if (bestClusterIdx !== -1) {
+                matchedCurrentIndices.add(bestClusterIdx);
+                const matchedCluster = currentClusters[bestClusterIdx];
+                const f = 0.25; // Exponential moving average smoothing constant
+                updatedTracked.push({
+                  id: box.id,
+                  x: box.x + (matchedCluster.left - box.x) * f,
+                  y: box.y + (matchedCluster.top - box.y) * f,
+                  w: box.w + (matchedCluster.width - box.w) * f,
+                  h: box.h + (matchedCluster.height - box.h) * f,
+                  age: 15 // Reset grace period
+                });
+              } else {
+                // Grace period decrement to ignore temporary occlusion/freezes
+                if (box.age > 1) {
+                  updatedTracked.push({
+                    ...box,
+                    age: box.age - 1
                   });
                 }
               }
             }
-          }
 
-          // Match current clusters to tracked boxes
-          const prevTracked = trackedBoxesRef.current;
-          const updatedTracked: typeof prevTracked = [];
-          const matchedCurrentIndices = new Set<number>();
-
-          for (let bIdx = 0; bIdx < prevTracked.length; bIdx++) {
-            const box = prevTracked[bIdx];
-            let bestClusterIdx = -1;
-            let minDistance = 35; // Maximum distance to associate frame-to-frame (in % coords)
-
-            const boxCx = box.x + box.w / 2;
-            const boxCy = box.y + box.h / 2;
-
+            // Register new unmatched clusters as unique human subjects
             for (let i = 0; i < currentClusters.length; i++) {
-              if (matchedCurrentIndices.has(i)) continue;
-              const cl = currentClusters[i];
-              const clCx = cl.left + cl.width / 2;
-              const clCy = cl.top + cl.height / 2;
+              if (!matchedCurrentIndices.has(i)) {
+                const cl = currentClusters[i];
+                
+                // Human spatial constraints
+                const isReasonableSize = cl.width < 75 && cl.height < 75 && cl.width >= 5 && cl.height >= 8;
+                const hasInitiatingMotion = cl.motionCells >= 2;
+                const hasHumanProportions = cl.height >= cl.width * 0.7;
+                const isLikelyStaticHuman = cl.skinCells >= 3 && hasHumanProportions;
 
-              const dist = Math.sqrt(Math.pow(boxCx - clCx, 2) + Math.pow(boxCy - clCy, 2));
-              if (dist < minDistance) {
-                minDistance = dist;
-                bestClusterIdx = i;
+                if (isReasonableSize && (hasInitiatingMotion || isLikelyStaticHuman)) {
+                  updatedTracked.push({
+                    id: nextIdRef.current++,
+                    x: cl.left,
+                    y: cl.top,
+                    w: cl.width,
+                    h: cl.height,
+                    age: 15
+                  });
+                }
               }
             }
 
-            if (bestClusterIdx !== -1) {
-              matchedCurrentIndices.add(bestClusterIdx);
-              const matchedCluster = currentClusters[bestClusterIdx];
-              const f = 0.25; // Exponential moving average smoothing constant
-              updatedTracked.push({
-                id: box.id,
-                x: box.x + (matchedCluster.left - box.x) * f,
-                y: box.y + (matchedCluster.top - box.y) * f,
-                w: box.w + (matchedCluster.width - box.w) * f,
-                h: box.h + (matchedCluster.height - box.h) * f,
-                age: 15 // Reset grace period
+            trackedBoxesRef.current = updatedTracked;
+            // Filter out young boxes that haven't proved stability
+            const visibleTracked = updatedTracked.filter(b => b.age >= 10);
+            setTrackedBoxes(visibleTracked);
+            setDetectedCount(visibleTracked.length);
+
+            if (visibleTracked.length > 0) {
+              let totalArea = 0;
+              visibleTracked.forEach(b => {
+                totalArea += b.w * b.h;
               });
+              const density = Math.min(Math.round(5 + (totalArea / 10000) * 15 + (visibleTracked.length * 4)), 100);
+              setDetectedCrowdDensity(density);
             } else {
-              // Grace period decrement to ignore temporary occlusion/freezes
-              if (box.age > 1) {
-                updatedTracked.push({
-                  ...box,
-                  age: box.age - 1
-                });
-              }
+              setDetectedCrowdDensity(0);
             }
+          } catch (e) {
+            console.error("Frame analysis error", e);
           }
-
-          // Register new unmatched clusters as unique human subjects
-          for (let i = 0; i < currentClusters.length; i++) {
-            if (!matchedCurrentIndices.has(i)) {
-              const cl = currentClusters[i];
-              
-              // Human spatial constraints
-              const isReasonableSize = cl.width < 75 && cl.height < 75 && cl.width >= 5 && cl.height >= 8;
-              const hasInitiatingMotion = cl.motionCells >= 2;
-              const hasHumanProportions = cl.height >= cl.width * 0.7;
-              const isLikelyStaticHuman = cl.skinCells >= 3 && hasHumanProportions;
-
-              if (isReasonableSize && (hasInitiatingMotion || isLikelyStaticHuman)) {
-                updatedTracked.push({
-                  id: nextIdRef.current++,
-                  x: cl.left,
-                  y: cl.top,
-                  w: cl.width,
-                  h: cl.height,
-                  age: 15
-                });
-              }
+        } else if (isStreaming && (!video || video.readyState < video.HAVE_CURRENT_DATA)) {
+          // High fidelity multi-subject fallback simulation
+          const t = Date.now() * 0.001;
+          const simulatedBoxes = [
+            {
+              id: 101,
+              x: 20 + Math.sin(t) * 5,
+              y: 25 + Math.cos(t * 0.8) * 4,
+              w: 22,
+              h: 45,
+              age: 5
+            },
+            {
+              id: 102,
+              x: 55 + Math.cos(t * 1.2) * 6,
+              y: 30 + Math.sin(t * 0.9) * 5,
+              w: 25,
+              h: 50,
+              age: 5
             }
-          }
-
-          trackedBoxesRef.current = updatedTracked;
-          // Filter out young boxes that haven't proved stability
-          const visibleTracked = updatedTracked.filter(b => b.age >= 10);
-          setTrackedBoxes(visibleTracked);
-          setDetectedCount(visibleTracked.length);
-
-          if (visibleTracked.length > 0) {
-            let totalArea = 0;
-            visibleTracked.forEach(b => {
-              totalArea += b.w * b.h;
-            });
-            const density = Math.min(Math.round(5 + (totalArea / 10000) * 15 + (visibleTracked.length * 4)), 100);
-            setDetectedCrowdDensity(density);
-          } else {
-            setDetectedCrowdDensity(0);
-          }
-        } catch (e) {
-          console.error("Frame analysis error", e);
+          ];
+          setTrackedBoxes(simulatedBoxes);
+          setDetectedCount(2);
+          setDetectedCrowdDensity(18);
         }
-      } else if (isStreaming && (!video || video.readyState < video.HAVE_CURRENT_DATA)) {
-        // High fidelity multi-subject fallback simulation
-        const t = Date.now() * 0.001;
-        const simulatedBoxes = [
-          {
-            id: 101,
-            x: 20 + Math.sin(t) * 5,
-            y: 25 + Math.cos(t * 0.8) * 4,
-            w: 22,
-            h: 45,
-            age: 5
-          },
-          {
-            id: 102,
-            x: 55 + Math.cos(t * 1.2) * 6,
-            y: 30 + Math.sin(t * 0.9) * 5,
-            w: 25,
-            h: 50,
-            age: 5
-          }
-        ];
-        setTrackedBoxes(simulatedBoxes);
-        setDetectedCount(2);
-        setDetectedCrowdDensity(18);
       }
 
       if (isStreaming) {

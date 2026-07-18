@@ -42,6 +42,16 @@ interface PerformanceTick {
   connections: number;
 }
 
+// Determine permissions based on Role-Based Access Control
+const getRoleBadgeColor = (r: UserSession["role"]) => {
+  switch (r) {
+    case "Security Chief": return "bg-red-500/10 text-red-400 border-red-500/20";
+    case "Transit Lead": return "bg-blue-500/10 text-blue-400 border-blue-500/20";
+    case "Volunteer": return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+    default: return "bg-slate-800 text-slate-300 border-slate-700";
+  }
+};
+
 export default function StaffDashboard({
   sectors,
   transports,
@@ -320,16 +330,6 @@ export default function StaffDashboard({
       }));
     }
   }, [decryptedLogTexts]);
-
-  // Determine permissions based on Role-Based Access Control
-  const getRoleBadgeColor = (r: UserSession["role"]) => {
-    switch (r) {
-      case "Security Chief": return "bg-red-500/10 text-red-400 border-red-500/20";
-      case "Transit Lead": return "bg-blue-500/10 text-blue-400 border-blue-500/20";
-      case "Volunteer": return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
-      default: return "bg-slate-800 text-slate-300 border-slate-700";
-    }
-  };
 
   return (
     <div className="space-y-6">

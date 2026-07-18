@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { Sector, SafetyAlert } from "../types";
 import { Users, ShieldAlert, Flame, Compass, MapPin, Sparkles, Accessibility } from "lucide-react";
 import { motion } from "motion/react";
@@ -10,6 +10,97 @@ interface StadiumMapProps {
   onSelectSector: (sectorId: string) => void;
   staffMode?: boolean;
 }
+
+// Coordinates
+const gateCoords: Record<string, [number, number]> = {
+  A: [250, 35],
+  B: [365, 80],
+  C: [425, 200],
+  D: [365, 320],
+  E: [250, 365],
+  F: [135, 320],
+  G: [75, 200],
+  H: [135, 80]
+};
+
+const sectorCoords: Record<string, [number, number]> = {
+  S1: [250, 95],
+  S2: [250, 140],
+  S3: [315, 200],
+  S4: [340, 200],
+  S5: [250, 285],
+  S6: [145, 200]
+};
+
+const gates = [
+  { id: "A", x: 250, y: 35 },
+  { id: "B", x: 365, y: 80 },
+  { id: "C", x: 425, y: 200 },
+  { id: "D", x: 365, y: 320 },
+  { id: "E", x: 250, y: 365 },
+  { id: "F", x: 135, y: 320 },
+  { id: "G", x: 75, y: 200 },
+  { id: "H", x: 135, y: 80 }
+];
+
+// Polar Curved Path Generation
+const getPathPoints = (gId: string, sId: string) => {
+  const start = gateCoords[gId] || [135, 320];
+  const end = sectorCoords[sId] || [250, 285];
+  const pts: [number, number][] = [start];
+
+  const angleStart = Math.atan2(start[1] - 200, start[0] - 250);
+  const angleEnd = Math.atan2(end[1] - 200, end[0] - 250);
+  let delta = angleEnd - angleStart;
+  if (delta > Math.PI) delta -= 2 * Math.PI;
+  if (delta < -Math.PI) delta += 2 * Math.PI;
+
+  const rIntermediate = 142;
+  pts.push([
+    250 + rIntermediate * Math.cos(angleStart + delta * 0.33),
+    200 + rIntermediate * Math.sin(angleStart + delta * 0.33)
+  ]);
+  pts.push([
+    250 + rIntermediate * Math.cos(angleStart + delta * 0.66),
+    200 + rIntermediate * Math.sin(angleStart + delta * 0.66)
+  ]);
+  pts.push(end);
+  return pts;
+};
+
+// Helper for rendering annular sector (Circular Rings)
+const getAnnularSectorPath = (
+  cx: number,
+  cy: number,
+  rInner: number,
+  rOuter: number,
+  startAngleDegrees: number,
+  endAngleDegrees: number
+) => {
+  const toRadians = (deg: number) => (deg * Math.PI) / 180;
+  const startAngleRad = toRadians(startAngleDegrees);
+  const endAngleRad = toRadians(endAngleDegrees);
+
+  const x1_inner = cx + rInner * Math.cos(startAngleRad);
+  const y1_inner = cy + rInner * Math.sin(startAngleRad);
+  const x2_inner = cx + rInner * Math.cos(endAngleRad);
+  const y2_inner = cy + rInner * Math.sin(endAngleRad);
+
+  const x1_outer = cx + rOuter * Math.cos(startAngleRad);
+  const y1_outer = cy + rOuter * Math.sin(startAngleRad);
+  const x2_outer = cx + rOuter * Math.cos(endAngleRad);
+  const y2_outer = cy + rOuter * Math.sin(endAngleRad);
+
+  const largeArcFlag = Math.abs(endAngleDegrees - startAngleDegrees) > 180 ? 1 : 0;
+
+  return `
+    M ${x1_inner} ${y1_inner}
+    A ${rInner} ${rInner} 0 ${largeArcFlag} 1 ${x2_inner} ${y2_inner}
+    L ${x2_outer} ${y2_outer}
+    A ${rOuter} ${rOuter} 0 ${largeArcFlag} 0 ${x1_outer} ${y1_outer}
+    Z
+  `;
+};
 
 export default function StadiumMap({
   sectors,
@@ -41,83 +132,32 @@ export default function StadiumMap({
     }
   }, [selectedSectorId]);
 
-  // Coordinates
-  const gateCoords: Record<string, [number, number]> = {
-    A: [250, 35],
-    B: [365, 80],
-    C: [425, 200],
-    D: [365, 320],
-    E: [250, 365],
-    F: [135, 320],
-    G: [75, 200],
-    H: [135, 80]
-  };
-
-  const sectorCoords: Record<string, [number, number]> = {
-    S1: [250, 95],
-    S2: [250, 140],
-    S3: [315, 200],
-    S4: [340, 200],
-    S5: [250, 285],
-    S6: [145, 200]
-  };
-
-  const gates = [
-    { id: "A", x: 250, y: 35 },
-    { id: "B", x: 365, y: 80 },
-    { id: "C", x: 425, y: 200 },
-    { id: "D", x: 365, y: 320 },
-    { id: "E", x: 250, y: 365 },
-    { id: "F", x: 135, y: 320 },
-    { id: "G", x: 75, y: 200 },
-    { id: "H", x: 135, y: 80 }
-  ];
-
-  // Polar Curved Path Generation
-  const getPathPoints = (gId: string, sId: string) => {
-    const start = gateCoords[gId] || [135, 320];
-    const end = sectorCoords[sId] || [250, 285];
-    const pts: [number, number][] = [start];
-
-    const angleStart = Math.atan2(start[1] - 200, start[0] - 250);
-    const angleEnd = Math.atan2(end[1] - 200, end[0] - 250);
-    let delta = angleEnd - angleStart;
-    if (delta > Math.PI) delta -= 2 * Math.PI;
-    if (delta < -Math.PI) delta += 2 * Math.PI;
-
-    const rIntermediate = 142;
-    pts.push([
-      250 + rIntermediate * Math.cos(angleStart + delta * 0.33),
-      200 + rIntermediate * Math.sin(angleStart + delta * 0.33)
-    ]);
-    pts.push([
-      250 + rIntermediate * Math.cos(angleStart + delta * 0.66),
-      200 + rIntermediate * Math.sin(angleStart + delta * 0.66)
-    ]);
-    pts.push(end);
-    return pts;
-  };
-
   const currentSectorId = selectedSectorId || "S5";
-  const pathPoints = getPathPoints(startGate, currentSectorId);
-  const pathD = pathPoints.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ");
 
-  // Distance & Time Calculation
-  const startPoint = gateCoords[startGate] || [135, 320];
-  const endPoint = sectorCoords[currentSectorId] || [250, 285];
-  const distPixels = Math.sqrt((startPoint[0] - endPoint[0]) ** 2 + (startPoint[1] - endPoint[1]) ** 2);
-  let calculatedDistance = Math.round(distPixels * 1.5);
-  if (calculatedDistance < 50) calculatedDistance = 50;
-  let calculatedTime = (calculatedDistance / 72);
-  if (stepFree) {
-    calculatedTime += 1.2;
-    calculatedDistance += 30;
-  }
+  // Memoized path and routing calculations
+  const { pathD, calculatedDistance, calculatedTime } = useMemo(() => {
+    const points = getPathPoints(startGate, currentSectorId);
+    const d = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p[0]} ${p[1]}`).join(" ");
 
-  const isCrowdedRoute = sectors.some(s => s.crowdDensity === "High" || s.crowdDensity === "Critical");
+    const startPoint = gateCoords[startGate] || [135, 320];
+    const endPoint = sectorCoords[currentSectorId] || [250, 285];
+    const distPixels = Math.sqrt((startPoint[0] - endPoint[0]) ** 2 + (startPoint[1] - endPoint[1]) ** 2);
+    let dist = Math.round(distPixels * 1.5);
+    if (dist < 50) dist = 50;
+    let time = (dist / 72);
+    if (stepFree) {
+      time += 1.2;
+      dist += 30;
+    }
+    return { pathD: d, calculatedDistance: dist, calculatedTime: time };
+  }, [startGate, currentSectorId, stepFree]);
+
+  const isCrowdedRoute = useMemo(() => {
+    return sectors.some(s => s.crowdDensity === "High" || s.crowdDensity === "Critical");
+  }, [sectors]);
 
   // Sector Color Mapping
-  const getSectorStyle = (sec: Sector | undefined) => {
+  const getSectorStyle = useCallback((sec: Sector | undefined) => {
     if (!sec) return { fill: "#065f46", stroke: "rgba(255,255,255,0.15)", strokeWidth: "1" };
     const isSelected = selectedSectorId === sec.id;
     const stroke = isSelected ? "#38bdf8" : "rgba(255,255,255,0.15)";
@@ -138,41 +178,7 @@ export default function StadiumMap({
       default:
         return { fill: "#065f46", stroke: "#34d399", strokeWidth };
     }
-  };
-
-  // Helper for rendering annular sector (Circular Rings)
-  const getAnnularSectorPath = (
-    cx: number,
-    cy: number,
-    rInner: number,
-    rOuter: number,
-    startAngleDegrees: number,
-    endAngleDegrees: number
-  ) => {
-    const toRadians = (deg: number) => (deg * Math.PI) / 180;
-    const startAngleRad = toRadians(startAngleDegrees);
-    const endAngleRad = toRadians(endAngleDegrees);
-
-    const x1_inner = cx + rInner * Math.cos(startAngleRad);
-    const y1_inner = cy + rInner * Math.sin(startAngleRad);
-    const x2_inner = cx + rInner * Math.cos(endAngleRad);
-    const y2_inner = cy + rInner * Math.sin(endAngleRad);
-
-    const x1_outer = cx + rOuter * Math.cos(startAngleRad);
-    const y1_outer = cy + rOuter * Math.sin(startAngleRad);
-    const x2_outer = cx + rOuter * Math.cos(endAngleRad);
-    const y2_outer = cy + rOuter * Math.sin(endAngleRad);
-
-    const largeArcFlag = Math.abs(endAngleDegrees - startAngleDegrees) > 180 ? 1 : 0;
-
-    return `
-      M ${x1_inner} ${y1_inner}
-      A ${rInner} ${rInner} 0 ${largeArcFlag} 1 ${x2_inner} ${y2_inner}
-      L ${x2_outer} ${y2_outer}
-      A ${rOuter} ${rOuter} 0 ${largeArcFlag} 0 ${x1_outer} ${y1_outer}
-      Z
-    `;
-  };
+  }, [selectedSectorId]);
 
   // Shared SVG Map Render
   const renderSvgMap = () => (
