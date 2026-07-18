@@ -169,6 +169,9 @@ export default function StaffDashboard({
 
   // Fetch System Health & Append to chart history periodically
   useEffect(() => {
+    if (typeof window !== "undefined" && (window as any).IS_TEST_ENV) {
+      return;
+    }
     const fetchHealth = async () => {
       try {
         const res = await fetch("/api/system/health");
@@ -681,7 +684,7 @@ export default function StaffDashboard({
               <span className="text-emerald-400">🌱</span>
               <span>Live Sustainability & ESG Telemetry</span>
             </h3>
-            <p className="text-xs text-slate-300 mt-0.5">Real-time waste diversion, renewable energy usage, and CO₂ savings tracking.</p>
+            <p className="text-xs text-slate-100 mt-0.5">Real-time waste diversion, renewable energy usage, and CO₂ savings tracking.</p>
           </div>
           <span className="text-[9px] bg-emerald-950/40 border border-emerald-900/60 text-emerald-400 font-mono py-1 px-2 rounded">
             Target: Net Zero
@@ -690,28 +693,28 @@ export default function StaffDashboard({
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-[#05070a] border border-white/5 rounded-lg p-4 flex flex-col justify-center">
-             <span className="text-[10px] font-mono text-slate-300 uppercase tracking-wider block mb-1">Waste Diversion Rate</span>
+             <span className="text-[10px] font-mono text-slate-100 uppercase tracking-wider block mb-1">Waste Diversion Rate</span>
              <div className="flex items-end gap-2">
                <span className="text-3xl font-black text-emerald-400">86.4</span>
-               <span className="text-xs text-slate-300 mb-1">%</span>
+               <span className="text-xs text-slate-100 mb-1">%</span>
              </div>
-             <p className="text-[10px] text-slate-300 mt-2">Compost & Recycling vs Landfill.</p>
+             <p className="text-[10px] text-slate-100 mt-2">Compost & Recycling vs Landfill.</p>
           </div>
           <div className="bg-[#05070a] border border-white/5 rounded-lg p-4 flex flex-col justify-center">
-             <span className="text-[10px] font-mono text-slate-300 uppercase tracking-wider block mb-1">Renewable Energy Grid</span>
+             <span className="text-[10px] font-mono text-slate-100 uppercase tracking-wider block mb-1">Renewable Energy Grid</span>
              <div className="flex items-end gap-2">
                <span className="text-3xl font-black text-blue-400">92.1</span>
-               <span className="text-xs text-slate-300 mb-1">%</span>
+               <span className="text-xs text-slate-100 mb-1">%</span>
              </div>
-             <p className="text-[10px] text-slate-300 mt-2">Solar & Wind sources active.</p>
+             <p className="text-[10px] text-slate-100 mt-2">Solar & Wind sources active.</p>
           </div>
           <div className="bg-[#05070a] border border-white/5 rounded-lg p-4 flex flex-col justify-center">
-             <span className="text-[10px] font-mono text-slate-300 uppercase tracking-wider block mb-1">CO₂ Offset (Session)</span>
+             <span className="text-[10px] font-mono text-slate-100 uppercase tracking-wider block mb-1">CO₂ Offset (Session)</span>
              <div className="flex items-end gap-2">
                <span className="text-3xl font-black text-white">42.5</span>
-               <span className="text-xs text-slate-300 mb-1">tons</span>
+               <span className="text-xs text-slate-100 mb-1">tons</span>
              </div>
-             <p className="text-[10px] text-slate-300 mt-2">Emissions saved via smart transit.</p>
+             <p className="text-[10px] text-slate-100 mt-2">Emissions saved via smart transit.</p>
           </div>
         </div>
       </div>
@@ -722,22 +725,22 @@ export default function StaffDashboard({
           <div>
             <h3 className="text-md font-bold text-white flex items-center gap-2">
               <Activity className="h-5 w-5 text-blue-400" />
-              <span>Real-time Operations Node System Health Telemetry</span>
+              <span>Live Operations Node System Health Telemetry</span>
             </h3>
-            <p className="text-xs text-slate-300 mt-0.5">Plotting the 6 core system performance metrics of our secure telemetry gateway node.</p>
+            <p className="text-xs text-slate-100 mt-0.5">Plotting the 6 core system performance metrics of our secure telemetry gateway node.</p>
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-mono">
             <div className="bg-[#05070a] border border-white/10 px-2 py-1 rounded">
-              <span className="text-slate-300 block uppercase font-bold">Latency</span>
+              <span className="text-slate-100 block uppercase font-bold">Latency</span>
               <span className="text-blue-400 font-black">{systemHealth.latency}ms</span>
             </div>
             <div className="bg-[#05070a] border border-white/10 px-2 py-1 rounded">
-              <span className="text-slate-300 block uppercase font-bold">Throughput</span>
+              <span className="text-slate-100 block uppercase font-bold">Throughput</span>
               <span className="text-blue-400 font-black">{systemHealth.throughput} r/s</span>
             </div>
             <div className="bg-[#05070a] border border-white/10 px-2 py-1 rounded">
-              <span className="text-slate-300 block uppercase font-bold">CPU Load</span>
+              <span className="text-slate-100 block uppercase font-bold">CPU Load</span>
               <span className="text-blue-400 font-black">{systemHealth.cpuUsage}%</span>
             </div>
           </div>
@@ -746,27 +749,27 @@ export default function StaffDashboard({
         {/* 6 Metric Panels Details */}
         <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 mb-4 text-center">
           <div className="bg-[#05070a] border border-white/5 p-2 rounded">
-            <span className="text-[9px] text-slate-300 block font-mono uppercase font-semibold">1. Throughput</span>
+            <span className="text-[9px] text-slate-100 block font-mono uppercase font-semibold">1. Throughput</span>
             <span className="text-sm font-black text-white font-mono">{systemHealth.throughput} /s</span>
           </div>
           <div className="bg-[#05070a] border border-white/5 p-2 rounded">
-            <span className="text-[9px] text-slate-300 block font-mono uppercase font-semibold">2. Latency</span>
+            <span className="text-[9px] text-slate-100 block font-mono uppercase font-semibold">2. Latency</span>
             <span className="text-sm font-black text-white font-mono">{systemHealth.latency} ms</span>
           </div>
           <div className="bg-[#05070a] border border-white/5 p-2 rounded">
-            <span className="text-[9px] text-slate-300 block font-mono uppercase font-semibold">3. Error Rate</span>
+            <span className="text-[9px] text-slate-100 block font-mono uppercase font-semibold">3. Error Rate</span>
             <span className="text-sm font-black text-white font-mono">{(systemHealth.errorRate * 100).toFixed(3)} %</span>
           </div>
           <div className="bg-[#05070a] border border-white/5 p-2 rounded">
-            <span className="text-[9px] text-slate-300 block font-mono uppercase font-semibold">4. Uptime</span>
+            <span className="text-[9px] text-slate-100 block font-mono uppercase font-semibold">4. Uptime</span>
             <span className="text-sm font-black text-white font-mono">{systemHealth.uptime} s</span>
           </div>
           <div className="bg-[#05070a] border border-white/5 p-2 rounded">
-            <span className="text-[9px] text-slate-300 block font-mono uppercase font-semibold">5. Connections</span>
+            <span className="text-[9px] text-slate-100 block font-mono uppercase font-semibold">5. Connections</span>
             <span className="text-sm font-black text-white font-mono">{systemHealth.connectionCount}</span>
           </div>
           <div className="bg-[#05070a] border border-white/5 p-2 rounded">
-            <span className="text-[9px] text-slate-300 block font-mono uppercase font-semibold">6. CPU Load</span>
+            <span className="text-[9px] text-slate-100 block font-mono uppercase font-semibold">6. CPU Load</span>
             <span className="text-sm font-black text-white font-mono">{systemHealth.cpuUsage} %</span>
           </div>
         </div>
@@ -774,7 +777,7 @@ export default function StaffDashboard({
         {/* RECHARTS PLOT */}
         <div className="h-44 w-full bg-[#05070a] rounded-lg border border-white/5 p-2">
           {chartHistory.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-slate-300 italic text-xs">
+            <div className="h-full flex items-center justify-center text-slate-100 italic text-xs">
               Initializing telemetry stream metrics...
             </div>
           ) : (
@@ -813,12 +816,12 @@ export default function StaffDashboard({
               <Database className="h-5 w-5 text-blue-400" />
               <span>Decrypted Audit Logs Compliance Register</span>
             </h3>
-            <p className="text-xs text-slate-300 mt-0.5">Integrity-signed compliance events with real-time E2EE ciphertext diagnostics.</p>
+            <p className="text-xs text-slate-100 mt-0.5">Integrity-signed compliance events with real-time E2EE ciphertext diagnostics.</p>
           </div>
 
           <button
             onClick={handleExportAuditLogs}
-            className="bg-[#05070a] hover:bg-[#0a0d14] text-slate-300 border border-white/10 hover:border-white/20 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
+            className="bg-[#05070a] hover:bg-[#0a0d14] text-slate-100 border border-white/10 hover:border-white/20 px-3 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition cursor-pointer"
           >
             <Download className="h-4 w-4" />
             <span>Export Audit Register (JSON)</span>

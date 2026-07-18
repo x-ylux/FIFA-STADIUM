@@ -39,14 +39,14 @@ const volunteerSession: UserSession = {
 vi.mock('recharts', () => {
   return {
     ResponsiveContainer: ({ children }: any) => <div>{children}</div>,
-    AreaChart: ({ children }: any) => <div>{children}</div>,
-    Area: () => <div>Area</div>,
-    XAxis: () => <div>XAxis</div>,
-    YAxis: () => <div>YAxis</div>,
-    Tooltip: () => <div>Tooltip</div>,
-    CartesianGrid: () => <div>CartesianGrid</div>,
-    LineChart: ({ children }: any) => <div>{children}</div>,
-    Line: () => <div>Line</div>,
+    AreaChart: ({ children }: any) => <svg>{children}</svg>,
+    Area: () => <g>Area</g>,
+    XAxis: () => <g>XAxis</g>,
+    YAxis: () => <g>YAxis</g>,
+    Tooltip: () => <g>Tooltip</g>,
+    CartesianGrid: () => <g>CartesianGrid</g>,
+    LineChart: ({ children }: any) => <svg>{children}</svg>,
+    Line: () => <g>Line</g>,
   };
 });
 
