@@ -321,7 +321,7 @@ export default function StadiumMap({
             ) : (
               <g>
                 <rect x={g.x - 9} y={g.y - 9} width="18" height="18" rx="4" fill="#0a0d14" stroke="rgba(255, 255, 255, 0.15)" strokeWidth="1" className="transition-colors group-hover:stroke-white/40" />
-                <text x={g.x} y={g.y + 3.5} textAnchor="middle" fill="#94a3b8" fontSize="9" fontWeight="bold" fontFamily="monospace" className="select-none transition-colors group-hover:fill-white">
+                <text x={g.x} y={g.y + 3.5} textAnchor="middle" fill="#ffffff" fontSize="9" fontWeight="bold" fontFamily="monospace" className="select-none transition-colors group-hover:fill-white">
                   {g.id}
                 </text>
               </g>
@@ -334,19 +334,19 @@ export default function StadiumMap({
 
   const renderLegend = () => (
     <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono bg-[#05070a] p-2 rounded-lg border border-white/10 mt-2">
-      <span className="text-slate-500 font-bold">CROWD LEVEL:</span>
-      <div className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" /><span className="text-slate-400">0-39%</span></div>
-      <div className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-yellow-500" /><span className="text-slate-400">40-59%</span></div>
-      <div className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-orange-500" /><span className="text-slate-400">60-79%</span></div>
-      <div className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" /><span className="text-slate-400">80-89%</span></div>
-      <div className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-red-800" /><span className="text-slate-400">90%+</span></div>
+      <span className="text-slate-300 font-bold">CROWD LEVEL:</span>
+      <div className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-emerald-500" /><span className="text-slate-300">0-39%</span></div>
+      <div className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-yellow-500" /><span className="text-slate-300">40-59%</span></div>
+      <div className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-orange-500" /><span className="text-slate-300">60-79%</span></div>
+      <div className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-red-500 animate-pulse" /><span className="text-slate-300">80-89%</span></div>
+      <div className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-red-800" /><span className="text-slate-300">90%+</span></div>
     </div>
   );
 
   const renderDetailsBox = () => {
     if (!selectedSectorId) {
       return (
-        <div className="bg-[#05070a] border border-white/10 rounded-lg p-3 text-center text-xs text-slate-400 italic mt-4">
+        <div className="bg-[#05070a] border border-white/10 rounded-lg p-3 text-center text-xs text-slate-300 italic mt-4">
           💡 Select any sector block on the map above to view occupancy rates, available facilities, and real-time security telemetry.
         </div>
       );
@@ -360,12 +360,12 @@ export default function StadiumMap({
           <div>
             <div className="flex items-center gap-1.5">
               <span className="font-bold text-white text-sm">{sec.name}</span>
-              <span className="text-[9px] bg-[#0a0d14] text-slate-300 px-1.5 py-0.5 rounded font-mono font-semibold uppercase">{sec.id}</span>
+              <span className="text-[9px] bg-[#0a0d14] text-slate-100 px-1.5 py-0.5 rounded font-mono font-semibold uppercase">{sec.id}</span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-1 flex items-center gap-1 font-mono">
-              <Users className="h-3.5 w-3.5 text-slate-500" />
+            <p className="text-[11px] text-slate-300 mt-1 flex items-center gap-1 font-mono">
+              <Users className="h-3.5 w-3.5 text-slate-300" />
               <span>Occupancy: {sec.occupancy.toLocaleString()} / {sec.capacity.toLocaleString()}</span>
-              <span className="text-slate-500">({Math.round((sec.occupancy / sec.capacity) * 100)}%)</span>
+              <span className="text-slate-300">({Math.round((sec.occupancy / sec.capacity) * 100)}%)</span>
             </p>
           </div>
           <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase ${sec.crowdDensity === "Critical" ? "bg-rose-950 text-rose-400" : sec.crowdDensity === "High" ? "bg-orange-950 text-orange-400" : sec.crowdDensity === "Medium" ? "bg-yellow-950 text-yellow-400" : "bg-emerald-950 text-emerald-400"}`}>
@@ -386,9 +386,9 @@ export default function StadiumMap({
         {/* Smart Rerouting Notice */}
         {(sec.crowdDensity === "High" || sec.crowdDensity === "Critical") && !alert && (
           <div className="mt-2.5 p-2 bg-blue-950/40 border border-blue-900/60 rounded flex items-start gap-2 text-[11px]">
-            <Compass className="h-4 w-4 text-blue-300 flex-shrink-0 mt-0.5" />
+            <Compass className="h-4 w-4 text-blue-200 flex-shrink-0 mt-0.5" />
             <div>
-              <span className="font-bold text-blue-300 uppercase mr-1">Smart Rerouting:</span>
+              <span className="font-bold text-blue-200 uppercase mr-1">Smart Rerouting:</span>
               <span className="text-blue-100">This sector is bottlenecked. Please use alternate routes via {sec.id === 'S1' || sec.id === 'S8' ? 'East Gates' : 'North Gates'} for faster entry.</span>
             </div>
           </div>
@@ -396,15 +396,15 @@ export default function StadiumMap({
 
         <div className="mt-3 grid grid-cols-2 gap-3 pt-3 border-t border-white/10">
           <div>
-            <span className="block text-[9px] uppercase tracking-wider text-slate-500 font-bold mb-1">Facilities Available</span>
+            <span className="block text-[9px] uppercase tracking-wider text-slate-300 font-bold mb-1">Facilities Available</span>
             <div className="flex flex-wrap gap-1">
               {sec.facilitiesAvailable.map(f => (
-                <span key={f} className="bg-[#0a0d14] border border-white/10 text-slate-300 px-1.5 py-0.5 rounded text-[9px]">{f}</span>
+                <span key={f} className="bg-[#0a0d14] border border-white/10 text-slate-100 px-1.5 py-0.5 rounded text-[9px]">{f}</span>
               ))}
             </div>
           </div>
           <div>
-            <span className="block text-[9px] uppercase tracking-wider text-slate-500 font-bold mb-1">Evacuation Pathway</span>
+            <span className="block text-[9px] uppercase tracking-wider text-slate-300 font-bold mb-1">Evacuation Pathway</span>
             <div className="flex flex-wrap gap-1">
               {sec.emergencyExits.map(ex => (
                 <span key={ex} className="bg-emerald-950/20 border border-emerald-900/50 text-emerald-400 px-1.5 py-0.5 rounded text-[9px] font-mono flex items-center gap-0.5"><Flame className="h-2.5 w-2.5" />{ex}</span>
@@ -426,18 +426,18 @@ export default function StadiumMap({
               <Compass className="h-5 w-5 text-blue-400 animate-spin-slow" />
               <span>Interactive Grounds & Occupancy Map</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">Click any stadium zone to inspect crowd density and security telemetry.</p>
+            <p className="text-xs text-slate-300 mt-0.5">Click any stadium zone to inspect crowd density and security telemetry.</p>
           </div>
           {renderLegend()}
         </div>
 
         <div className="relative flex-1 min-h-[300px] flex items-center justify-center bg-[#05070a] rounded-lg border border-white/10 overflow-hidden p-4">
-          <div className="absolute top-3 right-3 text-[10px] font-mono text-slate-500 flex flex-col items-center">
+          <div className="absolute top-3 right-3 text-[10px] font-mono text-slate-300 flex flex-col items-center">
             <span className="font-bold text-white mb-0.5">N ▲</span>
             <span>Pitch Orientation</span>
           </div>
           {renderSvgMap()}
-          <div className="absolute bottom-3 left-3 bg-[#0a0d14]/90 border border-white/10 px-2 py-1 rounded flex items-center gap-1.5 text-[10px] font-mono text-slate-400">
+          <div className="absolute bottom-3 left-3 bg-[#0a0d14]/90 border border-white/10 px-2 py-1 rounded flex items-center gap-1.5 text-[10px] font-mono text-slate-100">
             <span className="h-2 w-2 rounded-full bg-blue-500 animate-pulse" />
             <span>Real-time Map Stream Active</span>
           </div>
@@ -457,13 +457,13 @@ export default function StadiumMap({
           <div>
             <span className="sr-only">Interactive Grounds & Occupancy Map</span>
             <h1 className="text-2xl font-black text-white tracking-tight">Find your way</h1>
-            <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+            <p className="text-xs text-slate-300 mt-1 leading-relaxed">
               Congestion-aware routes to seats, food, restrooms and services.
             </p>
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Where are you now?</label>
+            <label className="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Where are you now?</label>
             <select
               value={startGate}
               onChange={(e) => setStartGate(e.target.value)}
@@ -486,14 +486,14 @@ export default function StadiumMap({
               <span className="text-[11px] font-bold text-white flex items-center gap-1">
                 ♿ Step-free route
               </span>
-              <p className="text-[10px] text-slate-500 leading-tight">
+              <p className="text-[10px] text-slate-300 leading-tight">
                 Avoids stairs; prefers elevators. Usually slightly slower.
               </p>
             </div>
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Destination</label>
+            <label className="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Destination</label>
             <div className="flex flex-wrap gap-1.5">
               {[
                 { id: "restroom", label: "Nearest restroom", sectorId: "S6" },
@@ -509,7 +509,7 @@ export default function StadiumMap({
                       setActiveDest(dest.id);
                       onSelectSector(dest.sectorId);
                     }}
-                    className={`px-3 py-1.5 rounded-full text-[11px] font-medium border transition cursor-pointer ${isSelected ? "bg-[#0d2d1f]/40 border-emerald-500/80 text-emerald-400" : "bg-[#05070a] border-white/10 text-slate-400 hover:text-white"}`}
+                    className={`px-3 py-1.5 rounded-full text-[11px] font-medium border transition cursor-pointer ${isSelected ? "bg-[#0d2d1f]/40 border-emerald-500/80 text-emerald-400" : "bg-[#05070a] border-white/10 text-slate-300 hover:text-white"}`}
                   >
                     {dest.label}
                   </button>
@@ -519,7 +519,7 @@ export default function StadiumMap({
           </div>
 
           <div>
-            <label className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Find my seat</label>
+            <label className="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Find my seat</label>
             <select
               value={selectedSection}
               onChange={(e) => {
@@ -553,14 +553,14 @@ export default function StadiumMap({
 
           {/* Dynamic Directions List */}
           <div className="mt-2 border-t border-white/10 pt-3 flex-1 flex flex-col justify-end">
-            <span className="block text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Step-by-step directions</span>
+            <span className="block text-[10px] font-bold text-slate-300 uppercase tracking-wider mb-1.5">Step-by-step directions</span>
             <div className="flex items-baseline gap-1">
               <span className="text-xl font-black text-emerald-400">{calculatedDistance} m</span>
-              <span className="text-xs text-slate-400">•</span>
+              <span className="text-xs text-slate-300">•</span>
               <span className="text-xs text-emerald-400 font-bold">about {calculatedTime.toFixed(1)} min</span>
             </div>
             {isCrowdedRoute && (
-              <p className="text-[10px] text-amber-500 font-semibold mt-0.5">
+              <p className="text-[10px] text-amber-400 font-semibold mt-0.5">
                 ⚠️ Route adjusted around crowded areas
               </p>
             )}
@@ -570,7 +570,7 @@ export default function StadiumMap({
                 <div className="w-4 h-4 rounded-full bg-slate-800 flex items-center justify-center text-[9px] text-slate-300 font-bold">1</div>
                 <div>
                   <p className="text-white font-medium">Start at Gate {startGate}</p>
-                  <p className="text-[10px] text-slate-500">Go through the security turnstile</p>
+                  <p className="text-[10px] text-slate-300">Go through the security turnstile</p>
                 </div>
               </div>
               <div className="flex items-start gap-2 text-xs">
@@ -579,7 +579,7 @@ export default function StadiumMap({
                   <p className="text-white font-medium">
                     {stepFree ? "Proceed on the step-free accessibility ramp" : "Take the escalator up to the concourse"}
                   </p>
-                  <p className="text-[10px] text-slate-500">Follow the cyan illuminated path</p>
+                  <p className="text-[10px] text-slate-300">Follow the cyan illuminated path</p>
                 </div>
               </div>
               {selectedSectorId && (
@@ -587,7 +587,7 @@ export default function StadiumMap({
                   <div className="w-4 h-4 rounded-full bg-slate-800 flex items-center justify-center text-[9px] text-slate-300 font-bold">3</div>
                   <div>
                     <p className="text-white font-medium">Reach {sectors.find(s => s.id === selectedSectorId)?.name || "Target Section"}</p>
-                    <p className="text-[10px] text-slate-500">Your destination is straight ahead</p>
+                    <p className="text-[10px] text-slate-300">Your destination is straight ahead</p>
                   </div>
                 </div>
               )}
@@ -598,15 +598,15 @@ export default function StadiumMap({
         {/* Circular Interactive Map (Right Column) */}
         <div className="lg:col-span-7 flex flex-col justify-between">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest font-bold">Stadium Layout View</span>
-            <div className="text-[10px] font-mono text-slate-500 flex items-center gap-1">
+            <span className="text-[10px] font-mono text-slate-300 uppercase tracking-widest font-bold">Stadium Layout View</span>
+            <div className="text-[10px] font-mono text-slate-300 flex items-center gap-1">
               <span className="font-bold text-white">N ▲</span> Pitch Orientation
             </div>
           </div>
 
           <div className="relative flex items-center justify-center bg-[#05070a] rounded-xl border border-white/10 p-4 mt-2">
             {renderSvgMap()}
-            <div className="absolute bottom-2.5 left-2.5 bg-[#0a0d14]/90 border border-white/5 px-2 py-0.5 rounded text-[9px] font-mono text-slate-500 flex items-center gap-1 select-none">
+            <div className="absolute bottom-2.5 left-2.5 bg-[#0a0d14]/90 border border-white/5 px-2 py-0.5 rounded text-[9px] font-mono text-slate-100 flex items-center gap-1 select-none">
               <span className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse" />
               <span>Tap a gate to change starting point</span>
             </div>

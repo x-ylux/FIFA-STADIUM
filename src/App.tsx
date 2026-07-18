@@ -198,7 +198,7 @@ export default function App() {
                 className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 ${
                   activeTab === "fan"
                     ? "bg-emerald-600 text-white shadow"
-                    : "text-slate-400 hover:text-white"
+                    : "text-slate-300 hover:text-white"
                 }`}
               >
                 <Compass className="h-3.5 w-3.5" />
@@ -210,11 +210,11 @@ export default function App() {
                 className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all flex items-center gap-1.5 relative ${
                   activeTab === "staff"
                     ? "bg-slate-900 border border-slate-800 text-white"
-                    : "text-slate-400 hover:text-white"
+                    : "text-slate-300 hover:text-white"
                 }`}
               >
                 {session.role === "Fan" ? (
-                  <Lock className="h-3.5 w-3.5 text-slate-500" />
+                  <Lock className="h-3.5 w-3.5 text-slate-300" />
                 ) : (
                   <LayoutDashboard className="h-3.5 w-3.5" />
                 )}
@@ -228,7 +228,7 @@ export default function App() {
             {/* Logout */}
             <button
               onClick={handleLogout}
-              className="p-2 bg-slate-950 border border-slate-800 hover:border-slate-700 hover:bg-slate-900 rounded-lg text-slate-400 hover:text-rose-400 transition"
+              className="p-2 bg-slate-950 border border-slate-800 hover:border-slate-700 hover:bg-slate-900 rounded-lg text-slate-300 hover:text-rose-400 transition"
               title="Logout session"
             >
               <LogOut className="h-4 w-4" />
@@ -312,18 +312,18 @@ export default function App() {
                   <Lock className="h-6 w-6" />
                 </div>
                 <h3 className="text-lg font-bold text-white leading-tight">MFA Security Clearance Required</h3>
-                <p className="text-xs text-slate-400 mt-2 leading-relaxed">
+                <p className="text-xs text-slate-300 mt-2 leading-relaxed">
                   The Administrative Command Console is restricted to validated event coordinators, security chiefs, and staff operatives.
                 </p>
                 
-                <p className="text-[11px] text-slate-500 mt-3 font-mono bg-slate-950 p-2.5 rounded border border-slate-850">
+                <p className="text-[11px] text-slate-300 mt-3 font-mono bg-slate-950 p-2.5 rounded border border-slate-850">
                   💡 Hint: To experience the admin dashboards, logout using the exit button in the header, and log back in as "Security Chief", "Transit Lead", or "Volunteer"!
                 </p>
 
                 <div className="mt-5 flex gap-2">
                   <button
                     onClick={() => setShowClearanceModal(false)}
-                    className="w-full bg-slate-950 hover:bg-slate-850 text-slate-400 font-semibold py-2 rounded text-xs border border-slate-800"
+                    className="w-full bg-slate-950 hover:bg-slate-850 text-slate-300 font-semibold py-2 rounded text-xs border border-slate-800"
                   >
                     Close Window
                   </button>

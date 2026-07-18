@@ -75,7 +75,7 @@ export default function AuthMFA({ onLoginSuccess }: AuthMFAProps) {
             <ShieldCheck className="h-8 w-8" />
           </div>
           <h1 className="text-2xl font-bold text-white tracking-tight">MetLife Stadium NYC/NJ</h1>
-          <p className="text-xs text-blue-300 font-mono mt-1 uppercase tracking-widest leading-none">FIFA World Cup 2026 Gateways</p>
+          <p className="text-xs text-blue-200 font-mono mt-1 uppercase tracking-widest leading-none">FIFA World Cup 2026 Gateways</p>
         </div>
 
         <AnimatePresence mode="wait">
@@ -89,7 +89,7 @@ export default function AuthMFA({ onLoginSuccess }: AuthMFAProps) {
               className="space-y-5"
             >
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-2">Assign Access Role</label>
+                <label className="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-2">Assign Access Role</label>
                 <div className="grid grid-cols-2 gap-2">
                   {(["Fan", "Security Chief", "Transit Lead", "Volunteer"] as UserRole[]).map((r) => (
                     <button
@@ -99,7 +99,7 @@ export default function AuthMFA({ onLoginSuccess }: AuthMFAProps) {
                       className={`py-2 px-3 text-sm font-medium rounded-lg border transition-all text-left flex items-center justify-between ${
                         role === r
                           ? "bg-blue-500/20 border-blue-500 text-white shadow-lg shadow-blue-500/5"
-                          : "bg-[#05070a] border-white/5 hover:border-white/10 text-slate-400"
+                          : "bg-[#05070a] border-white/5 hover:border-white/10 text-slate-300"
                       }`}
                     >
                       <span>{r}</span>
@@ -107,7 +107,7 @@ export default function AuthMFA({ onLoginSuccess }: AuthMFAProps) {
                     </button>
                   ))}
                 </div>
-                <p className="text-[11px] text-slate-500 mt-2">
+                <p className="text-[11px] text-slate-300 mt-2">
                   {role === "Fan" 
                     ? "✓ Quick access to interactive stadium map, live wait times, and Smart AI assistant." 
                     : "🔒 Security Clearance Required. Multi-factor authentication is enforced."}
@@ -115,11 +115,11 @@ export default function AuthMFA({ onLoginSuccess }: AuthMFAProps) {
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5" htmlFor="operatorName">
+                <label className="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-1.5" htmlFor="operatorName">
                   {role === "Fan" ? "Your Display Name" : "Credential Operator ID"}
                 </label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
+                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-300">
                     <UserCheck className="h-4 w-4" />
                   </span>
                   <input
@@ -140,7 +140,7 @@ export default function AuthMFA({ onLoginSuccess }: AuthMFAProps) {
                   animate={{ opacity: 1, height: "auto" }}
                   className="space-y-3 pt-1 border-t border-white/10"
                 >
-                  <label className="block text-xs font-mono uppercase tracking-wider text-slate-400">MFA Verification Protocol</label>
+                  <label className="block text-xs font-mono uppercase tracking-wider text-slate-300">MFA Verification Protocol</label>
                   <div className="grid grid-cols-3 gap-2">
                     <button
                       type="button"
@@ -148,7 +148,7 @@ export default function AuthMFA({ onLoginSuccess }: AuthMFAProps) {
                       className={`py-2 px-1 text-xs font-medium rounded-lg border transition-all flex flex-col items-center gap-1.5 ${
                         mfaMethod === "App"
                           ? "bg-blue-500/10 border-blue-500 text-white"
-                          : "bg-[#05070a] border-white/10 text-slate-400"
+                          : "bg-[#05070a] border-white/10 text-slate-300"
                       }`}
                     >
                       <KeyRound className="h-4 w-4" />
@@ -160,7 +160,7 @@ export default function AuthMFA({ onLoginSuccess }: AuthMFAProps) {
                       className={`py-2 px-1 text-xs font-medium rounded-lg border transition-all flex flex-col items-center gap-1.5 ${
                         mfaMethod === "SMS"
                           ? "bg-blue-500/10 border-blue-500 text-white"
-                          : "bg-[#05070a] border-white/10 text-slate-400"
+                          : "bg-[#05070a] border-white/10 text-slate-300"
                       }`}
                     >
                       <Smartphone className="h-4 w-4" />
@@ -172,7 +172,7 @@ export default function AuthMFA({ onLoginSuccess }: AuthMFAProps) {
                       className={`py-2 px-1 text-xs font-medium rounded-lg border transition-all flex flex-col items-center gap-1.5 ${
                         mfaMethod === "Email"
                           ? "bg-blue-500/10 border-blue-500 text-white"
-                          : "bg-[#05070a] border-white/10 text-slate-400"
+                          : "bg-[#05070a] border-white/10 text-slate-300"
                       }`}
                     >
                       <Mail className="h-4 w-4" />
@@ -210,11 +210,11 @@ export default function AuthMFA({ onLoginSuccess }: AuthMFAProps) {
               </div>
 
               <div>
-                <label className="block text-xs font-mono uppercase tracking-wider text-slate-400 mb-1.5" htmlFor="otpCode">
+                <label className="block text-xs font-mono uppercase tracking-wider text-slate-300 mb-1.5" htmlFor="otpCode">
                   Enter 6-Digit MFA Verification Code
                 </label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-500">
+                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-300">
                     <KeyRound className="h-4 w-4" />
                   </span>
                   <input
@@ -236,7 +236,7 @@ export default function AuthMFA({ onLoginSuccess }: AuthMFAProps) {
                 <button
                   type="button"
                   onClick={() => setStep("credentials")}
-                  className="w-1/3 bg-[#05070a] hover:bg-[#0a0d14] text-slate-400 font-medium rounded-lg py-2.5 border border-white/10 transition-all text-xs"
+                  className="w-1/3 bg-[#05070a] hover:bg-[#0a0d14] text-slate-300 font-medium rounded-lg py-2.5 border border-white/10 transition-all text-xs"
                 >
                   Back
                 </button>

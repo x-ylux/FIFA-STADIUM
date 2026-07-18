@@ -337,7 +337,7 @@ export default function FanPortal({
           SOS EMERGENCY
         </button>
 
-        <label className="flex items-center gap-1.5 cursor-pointer bg-[#0a0d14] border border-white/10 px-3 py-1.5 rounded-lg text-[10px] text-slate-300 font-mono">
+        <label className="flex items-center gap-1.5 cursor-pointer bg-[#0a0d14] border border-white/10 px-3 py-1.5 rounded-lg text-[10px] text-slate-100 font-mono">
           <input 
             type="checkbox"
             aria-label={t.srMode}
@@ -368,9 +368,9 @@ export default function FanPortal({
                 <Train className="h-5 w-5 text-blue-400" />
                 <span>{t.liveTransports}</span>
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">{t.transportsDesc}</p>
+              <p className="text-xs text-slate-300 mt-0.5">{t.transportsDesc}</p>
             </div>
-            <span className="text-[10px] bg-[#05070a] border border-white/10 text-slate-400 font-mono py-1 px-2 rounded">
+            <span className="text-[10px] bg-[#05070a] border border-white/10 text-slate-300 font-mono py-1 px-2 rounded">
               {t.updatedLive}
             </span>
           </div>
@@ -380,7 +380,7 @@ export default function FanPortal({
               <div key={tr.id} className="bg-[#05070a] border border-white/5 rounded-lg p-3.5 flex flex-col justify-between">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <span className="text-xs font-mono bg-[#0a0d14] text-slate-300 px-2 py-0.5 rounded border border-white/10 uppercase font-semibold">
+                    <span className="text-xs font-mono bg-[#0a0d14] text-slate-100 px-2 py-0.5 rounded border border-white/10 uppercase font-semibold">
                       {tr.type}
                     </span>
                     <h4 className="text-sm font-semibold text-white mt-1.5 leading-tight">{tr.line}</h4>
@@ -393,12 +393,12 @@ export default function FanPortal({
                     }`}>
                       {tr.waitTime}
                     </span>
-                    <span className="text-[10px] text-slate-400 block font-mono">{t.minsWait}</span>
+                    <span className="text-[10px] text-slate-300 block font-mono">{t.minsWait}</span>
                   </div>
                 </div>
 
                 <div className="mt-3 pt-3 border-t border-white/5 flex items-center justify-between text-xs">
-                  <span className="text-slate-400">{t.capacity}</span>
+                  <span className="text-slate-300">{t.capacity}</span>
                   <span className={`font-mono font-bold ${
                     tr.availability === "High" ? "text-emerald-400" :
                     tr.availability === "Moderate" ? "text-amber-400" :
@@ -407,7 +407,7 @@ export default function FanPortal({
                     {tr.availability} {t.availability}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-500 mt-1.5 italic font-sans leading-snug">{tr.statusText}</p>
+                <p className="text-[11px] text-slate-300 mt-1.5 italic font-sans leading-snug">{tr.statusText}</p>
               </div>
             ))}
           </div>
@@ -425,12 +425,12 @@ export default function FanPortal({
                 <Sparkles className="h-4 w-4 text-blue-400" />
                 <span>{t.assistant}</span>
               </h3>
-              <p className="text-xs text-slate-400 mt-0.5">{t.assistantDesc}</p>
+              <p className="text-xs text-slate-300 mt-0.5">{t.assistantDesc}</p>
             </div>
             
             {/* Language Selector */}
             <div className="flex items-center gap-1.5 bg-[#05070a] px-2 py-1 rounded border border-white/10">
-              <Languages className="h-3.5 w-3.5 text-slate-400" />
+              <Languages className="h-3.5 w-3.5 text-slate-300" />
               <select
                 aria-label="Select Language"
                 value={selectedLanguage}
@@ -464,19 +464,19 @@ export default function FanPortal({
                     msg.sender === "user"
                       ? "bg-blue-600 text-white rounded-br-none font-sans"
                       : msg.sender === "system"
-                      ? "bg-[#0a0d14] border border-white/10 text-slate-300 font-sans"
-                      : "bg-[#0a0d14] border border-white/10 text-slate-200 rounded-bl-none font-sans"
+                      ? "bg-[#0a0d14] border border-white/10 text-slate-100 font-sans"
+                      : "bg-[#0a0d14] border border-white/10 text-slate-100 rounded-bl-none font-sans"
                   }`}
                 >
                   <p className="whitespace-pre-wrap">{msg.text}</p>
                 </div>
-                <span className="text-[9px] text-slate-500 font-mono mt-1">
+                <span className="text-[9px] text-slate-300 font-mono mt-1">
                   {msg.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </span>
               </div>
             ))}
             {isAiLoading && (
-              <div className="flex items-center gap-2 text-slate-500 italic">
+              <div className="flex items-center gap-2 text-slate-300 italic">
                 <span className="h-2 w-2 rounded-full bg-blue-400 animate-bounce" />
                 <span className="h-2 w-2 rounded-full bg-blue-400 animate-bounce delay-100" />
                 <span className="h-2 w-2 rounded-full bg-blue-400 animate-bounce delay-200" />
@@ -490,19 +490,19 @@ export default function FanPortal({
           <div className="flex flex-wrap gap-1.5 mb-3">
             <button
               onClick={() => handleSuggestion("Where is the closest first aid station?")}
-              className="px-2 py-1 bg-[#05070a] border border-white/10 rounded-full text-[10px] text-slate-400 hover:text-white hover:border-white/20 transition cursor-pointer"
+              className="px-2 py-1 bg-[#05070a] border border-white/10 rounded-full text-[10px] text-slate-300 hover:text-white hover:border-white/20 transition cursor-pointer"
             >
               First Aid?
             </button>
             <button
               onClick={() => handleSuggestion("Are there any active crowd alerts?")}
-              className="px-2 py-1 bg-[#05070a] border border-white/10 rounded-full text-[10px] text-slate-400 hover:text-white hover:border-white/20 transition cursor-pointer"
+              className="px-2 py-1 bg-[#05070a] border border-white/10 rounded-full text-[10px] text-slate-300 hover:text-white hover:border-white/20 transition cursor-pointer"
             >
               Crowd Alerts?
             </button>
             <button
               onClick={() => handleSuggestion("Which shuttle route has the shortest wait?")}
-              className="px-2 py-1 bg-[#05070a] border border-white/10 rounded-full text-[10px] text-slate-400 hover:text-white hover:border-white/20 transition cursor-pointer"
+              className="px-2 py-1 bg-[#05070a] border border-white/10 rounded-full text-[10px] text-slate-300 hover:text-white hover:border-white/20 transition cursor-pointer"
             >
               Shortest transit wait?
             </button>
@@ -538,14 +538,14 @@ export default function FanPortal({
             </div>
             <div>
               <h3 className="text-md font-bold text-white leading-none">{t.ticketWallet}</h3>
-              <p className="text-xs text-slate-400 mt-1">{t.ticketDesc}</p>
+              <p className="text-xs text-slate-300 mt-1">{t.ticketDesc}</p>
             </div>
           </div>
 
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-mono text-slate-500 uppercase font-bold mb-1">Ticket Reference</label>
+                <label className="block text-[10px] font-mono text-slate-300 uppercase font-bold mb-1">Ticket Reference</label>
                 <input
                   type="text"
                   value={ticketId}
@@ -554,7 +554,7 @@ export default function FanPortal({
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono text-slate-500 uppercase font-bold mb-1">{t.holder}</label>
+                <label className="block text-[10px] font-mono text-slate-300 uppercase font-bold mb-1">{t.holder}</label>
                 <input
                   type="text"
                   value={holderName}
@@ -567,7 +567,7 @@ export default function FanPortal({
 
             <div className="grid grid-cols-2 gap-3 items-center">
               <div>
-                <label className="block text-[10px] font-mono text-slate-500 uppercase font-bold mb-1">Entrance Gate Code</label>
+                <label className="block text-[10px] font-mono text-slate-300 uppercase font-bold mb-1">Entrance Gate Code</label>
                 <select
                   value={gateId}
                   onChange={(e) => setGateId(e.target.value)}
@@ -597,13 +597,13 @@ export default function FanPortal({
             {/* Cryptographic payload block */}
             <div className="bg-[#05070a] rounded-lg p-3 border border-white/5 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono text-slate-500 font-bold uppercase flex items-center gap-1">
+                <span className="text-[10px] font-mono text-slate-300 font-bold uppercase flex items-center gap-1">
                   <Key className="h-3.5 w-3.5 text-blue-400" />
                   <span>{t.payload}</span>
                 </span>
                 <button
                   onClick={regenerateTicketPayload}
-                  className="text-[10px] text-blue-400 hover:text-blue-300 flex items-center gap-1 font-mono cursor-pointer"
+                  className="text-[10px] text-blue-400 hover:text-blue-200 flex items-center gap-1 font-mono cursor-pointer"
                 >
                   <RefreshCw className="h-3 w-3" />
                   <span>Refresh Cipher</span>
@@ -611,7 +611,7 @@ export default function FanPortal({
               </div>
               
               <div className="bg-[#0a0d14] rounded p-2 border border-white/10">
-                <p className="text-[10px] font-mono text-slate-400 break-all leading-relaxed max-h-[48px] overflow-y-auto">
+                <p className="text-[10px] font-mono text-slate-100 break-all leading-relaxed max-h-[48px] overflow-y-auto">
                   {encryptedPayload}
                 </p>
               </div>
@@ -622,7 +622,7 @@ export default function FanPortal({
               aria-label={t.beam}
               className={`w-full font-medium rounded-lg py-2.5 text-xs transition-all flex items-center justify-center gap-2 border cursor-pointer ${
                 beamedSuccess 
-                  ? "bg-blue-950/20 border-blue-500 text-blue-300 shadow-md shadow-blue-500/5"
+                  ? "bg-blue-950/20 border-blue-500 text-blue-200 shadow-md shadow-blue-500/5"
                   : "bg-blue-600 border-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-600/10"
               }`}
             >

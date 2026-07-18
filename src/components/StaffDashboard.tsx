@@ -314,7 +314,7 @@ export default function StaffDashboard({
       case "Security Chief": return "bg-red-500/10 text-red-400 border-red-500/20";
       case "Transit Lead": return "bg-blue-500/10 text-blue-400 border-blue-500/20";
       case "Volunteer": return "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
-      default: return "bg-slate-800 text-slate-400 border-slate-700";
+      default: return "bg-slate-800 text-slate-300 border-slate-700";
     }
   };
 
@@ -334,7 +334,7 @@ export default function StaffDashboard({
                 {session.role} Clearance
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-1">MetLife Stadium Node Security Tunnel Node_31</p>
+            <p className="text-xs text-slate-300 mt-1">MetLife Stadium Node Security Tunnel Node_31</p>
           </div>
         </div>
 
@@ -346,7 +346,7 @@ export default function StaffDashboard({
             className={`px-3 py-2 text-xs font-mono font-bold rounded-lg border transition-all flex items-center gap-2 cursor-pointer ${
               isOffline 
                 ? "bg-amber-950/20 border-amber-900 text-amber-400"
-                : "bg-blue-950/20 border-blue-900 text-blue-300"
+                : "bg-blue-950/20 border-blue-900 text-blue-200"
             }`}
           >
             {isOffline ? (
@@ -356,7 +356,7 @@ export default function StaffDashboard({
               </>
             ) : (
               <>
-                <Wifi className="h-4 w-4 text-blue-300 animate-pulse" />
+                <Wifi className="h-4 w-4 text-blue-200 animate-pulse" />
                 <span>ONLINE (Cloud Sync Connected)</span>
               </>
             )}
@@ -373,31 +373,31 @@ export default function StaffDashboard({
       {/* 2. CORE TELEMETRY METRIC WIDGETS */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <div className="bg-[#0a0d14] border border-white/10 rounded-xl p-4 shadow-md">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold">Total Scanned Tickets</span>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-300 font-bold">Total Scanned Tickets</span>
           <p className="text-2xl font-black font-mono text-white mt-1">{(ticketStats.totalScanned + queuedScans.length).toLocaleString()}</p>
-          <div className="mt-2 text-[10px] text-blue-300 font-mono">
+          <div className="mt-2 text-[10px] text-blue-200 font-mono">
             Uptime Session checkins
           </div>
         </div>
         <div className="bg-[#0a0d14] border border-white/10 rounded-xl p-4 shadow-md">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold">Validation Succeeded</span>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-300 font-bold">Validation Succeeded</span>
           <p className="text-2xl font-black font-mono text-emerald-400 mt-1">{ticketStats.successful.toLocaleString()}</p>
-          <div className="mt-2 text-[10px] text-slate-500 font-mono">
+          <div className="mt-2 text-[10px] text-slate-300 font-mono">
             {Math.round((ticketStats.successful / (ticketStats.totalScanned || 1)) * 100)}% Pass Ratio
           </div>
         </div>
         <div className="bg-[#0a0d14] border border-white/10 rounded-xl p-4 shadow-md">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold">Validations Denied</span>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-300 font-bold">Validations Denied</span>
           <p className="text-2xl font-black font-mono text-rose-400 mt-1">{ticketStats.failed.toLocaleString()}</p>
-          <div className="mt-2 text-[10px] text-rose-500 font-mono flex items-center gap-1">
+          <div className="mt-2 text-[10px] text-rose-400 font-mono flex items-center gap-1">
             <AlertCircle className="h-3 w-3" />
             <span>Fraud/Signature alert flags</span>
           </div>
         </div>
         <div className="bg-[#0a0d14] border border-white/10 rounded-xl p-4 shadow-md">
-          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-500 font-bold">VIP Hospitality Seats</span>
+          <span className="text-[10px] font-mono uppercase tracking-wider text-slate-300 font-bold">VIP Hospitality Seats</span>
           <p className="text-2xl font-black font-mono text-cyan-400 mt-1">{ticketStats.vipCheckedIn.toLocaleString()}</p>
-          <div className="mt-2 text-[10px] text-slate-500 font-mono">
+          <div className="mt-2 text-[10px] text-slate-300 font-mono">
             Checked in lounge suites
           </div>
         </div>
@@ -428,7 +428,7 @@ export default function StaffDashboard({
                   <Bot className="h-4 w-4 text-blue-400" />
                   <span>Ops Copilot (AI Triage)</span>
                 </h3>
-                <p className="text-[10px] text-slate-400 mt-0.5">Ask "which gates are over 80%?" for mitigations.</p>
+                <p className="text-[10px] text-slate-300 mt-0.5">Ask "which gates are over 80%?" for mitigations.</p>
               </div>
             </div>
 
@@ -438,7 +438,7 @@ export default function StaffDashboard({
                   <p className="whitespace-pre-wrap">{copilotResponse}</p>
                 </div>
               ) : (
-                <p className="text-slate-500 italic text-center mt-10">AI Copilot standing by. Ask about bottlenecks or safety telemetry.</p>
+                <p className="text-slate-300 italic text-center mt-10">AI Copilot standing by. Ask about bottlenecks or safety telemetry.</p>
               )}
             </div>
 
@@ -470,7 +470,7 @@ export default function StaffDashboard({
             <form onSubmit={handleRaiseAlert} className="space-y-4">
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[10px] font-mono text-slate-500 uppercase font-bold mb-1">Severity Tier</label>
+                  <label className="block text-[10px] font-mono text-slate-300 uppercase font-bold mb-1">Severity Tier</label>
                   <select
                     value={alertSeverity}
                     onChange={(e) => setAlertSeverity(e.target.value as any)}
@@ -482,7 +482,7 @@ export default function StaffDashboard({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[10px] font-mono text-slate-500 uppercase font-bold mb-1">Sector Target</label>
+                  <label className="block text-[10px] font-mono text-slate-300 uppercase font-bold mb-1">Sector Target</label>
                   <select
                     value={formSector}
                     onChange={(e) => setFormSector(e.target.value)}
@@ -496,7 +496,7 @@ export default function StaffDashboard({
               </div>
 
               <div>
-                <label className="block text-[10px] font-mono text-slate-500 uppercase font-bold mb-1">Operational Instructions / Alerts Message</label>
+                <label className="block text-[10px] font-mono text-slate-300 uppercase font-bold mb-1">Operational Instructions / Alerts Message</label>
                 <textarea
                   value={alertMessage}
                   onChange={(e) => setAlertMessage(e.target.value)}
@@ -518,7 +518,7 @@ export default function StaffDashboard({
 
             {/* List Active Alerts to Resolve */}
             <div className="mt-4 pt-4 border-t border-white/10">
-              <span className="block text-[10px] font-mono text-slate-500 uppercase font-bold mb-2">Active Alarms In Field</span>
+              <span className="block text-[10px] font-mono text-slate-300 uppercase font-bold mb-2">Active Alarms In Field</span>
               {activeAlerts.filter(a => a.status === "Active").length === 0 ? (
                 <p className="text-xs text-emerald-400 italic font-mono flex items-center gap-1">
                   <CheckCircle className="h-3.5 w-3.5" />
@@ -535,7 +535,7 @@ export default function StaffDashboard({
                           {a.severity}
                         </span>
                         <span className="font-semibold text-white mr-1 font-mono">{a.sectorId}</span>
-                        <p className="text-slate-400 text-[11px] mt-1 leading-snug">{a.message}</p>
+                        <p className="text-slate-300 text-[11px] mt-1 leading-snug">{a.message}</p>
                       </div>
                       <button
                         onClick={() => onResolveAlert(a.id)}
@@ -560,7 +560,7 @@ export default function StaffDashboard({
             <form onSubmit={handleManualScanSubmit} className="space-y-3.5">
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[10px] font-mono text-slate-500 uppercase font-bold">Input Encrypted Hex Payload</label>
+                  <label className="block text-[10px] font-mono text-slate-300 uppercase font-bold">Input Encrypted Hex Payload</label>
                   {beamedPayload && (
                     <span className="text-[10px] text-blue-400 font-mono font-bold animate-pulse">
                       ⚡ Beam Payload Loaded
@@ -614,11 +614,11 @@ export default function StaffDashboard({
                 <p className="font-mono text-[11px] text-slate-300">{scanResult.message || scanResult.error}</p>
 
                 {scanResult.success && scanResult.decryptedTicket && (
-                  <div className="mt-2.5 pt-2 border-t border-emerald-900/40 text-[11px] font-mono text-slate-400 space-y-1">
-                    <div><span className="text-emerald-500 font-bold">Ticket ID:</span> {scanResult.decryptedTicket.ticketId}</div>
-                    <div><span className="text-emerald-500 font-bold">Holder:</span> {scanResult.decryptedTicket.holderName}</div>
-                    <div><span className="text-emerald-500 font-bold">Gate Allowed:</span> {scanResult.decryptedTicket.gateId}</div>
-                    <div><span className="text-emerald-500 font-bold">VIP Status:</span> {scanResult.decryptedTicket.isVip ? "PREMIUM VIP SUITE" : "General Stand Admission"}</div>
+                  <div className="mt-2.5 pt-2 border-t border-emerald-900/40 text-[11px] font-mono text-slate-300 space-y-1">
+                    <div><span className="text-emerald-400 font-bold">Ticket ID:</span> {scanResult.decryptedTicket.ticketId}</div>
+                    <div><span className="text-emerald-400 font-bold">Holder:</span> {scanResult.decryptedTicket.holderName}</div>
+                    <div><span className="text-emerald-400 font-bold">Gate Allowed:</span> {scanResult.decryptedTicket.gateId}</div>
+                    <div><span className="text-emerald-400 font-bold">VIP Status:</span> {scanResult.decryptedTicket.isVip ? "PREMIUM VIP SUITE" : "General Stand Admission"}</div>
                   </div>
                 )}
               </motion.div>
@@ -632,7 +632,7 @@ export default function StaffDashboard({
                 <span className="text-blue-400">✨</span>
                 <span>Operations GenAI Assistant</span>
               </h3>
-              <div className="flex items-center gap-1.5 text-[9px] bg-[#05070a] px-2 py-1 rounded text-blue-300 font-mono border border-white/10">
+              <div className="flex items-center gap-1.5 text-[9px] bg-[#05070a] px-2 py-1 rounded text-blue-200 font-mono border border-white/10">
                 <span className="w-1.5 h-1.5 rounded-full bg-blue-300 animate-pulse"></span>
                 Live Context
               </div>
@@ -641,7 +641,7 @@ export default function StaffDashboard({
             <div className="bg-[#05070a] border border-white/10 rounded-lg p-3 mb-3 h-[120px] overflow-y-auto custom-scrollbar">
               <div className="text-[11px] text-slate-300 font-sans leading-relaxed">
                 {isAiLoading ? (
-                  <span className="text-slate-500 italic animate-pulse">Synthesizing telemetry data and operations heuristics...</span>
+                  <span className="text-slate-300 italic animate-pulse">Synthesizing telemetry data and operations heuristics...</span>
                 ) : (
                   <span className="italic">"{aiResponse}"</span>
                 )}
@@ -681,7 +681,7 @@ export default function StaffDashboard({
               <span className="text-emerald-400">🌱</span>
               <span>Live Sustainability & ESG Telemetry</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">Real-time waste diversion, renewable energy usage, and CO₂ savings tracking.</p>
+            <p className="text-xs text-slate-300 mt-0.5">Real-time waste diversion, renewable energy usage, and CO₂ savings tracking.</p>
           </div>
           <span className="text-[9px] bg-emerald-950/40 border border-emerald-900/60 text-emerald-400 font-mono py-1 px-2 rounded">
             Target: Net Zero
@@ -690,28 +690,28 @@ export default function StaffDashboard({
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="bg-[#05070a] border border-white/5 rounded-lg p-4 flex flex-col justify-center">
-             <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block mb-1">Waste Diversion Rate</span>
+             <span className="text-[10px] font-mono text-slate-300 uppercase tracking-wider block mb-1">Waste Diversion Rate</span>
              <div className="flex items-end gap-2">
                <span className="text-3xl font-black text-emerald-400">86.4</span>
-               <span className="text-xs text-slate-400 mb-1">%</span>
+               <span className="text-xs text-slate-300 mb-1">%</span>
              </div>
-             <p className="text-[10px] text-slate-400 mt-2">Compost & Recycling vs Landfill.</p>
+             <p className="text-[10px] text-slate-300 mt-2">Compost & Recycling vs Landfill.</p>
           </div>
           <div className="bg-[#05070a] border border-white/5 rounded-lg p-4 flex flex-col justify-center">
-             <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block mb-1">Renewable Energy Grid</span>
+             <span className="text-[10px] font-mono text-slate-300 uppercase tracking-wider block mb-1">Renewable Energy Grid</span>
              <div className="flex items-end gap-2">
                <span className="text-3xl font-black text-blue-400">92.1</span>
-               <span className="text-xs text-slate-400 mb-1">%</span>
+               <span className="text-xs text-slate-300 mb-1">%</span>
              </div>
-             <p className="text-[10px] text-slate-400 mt-2">Solar & Wind sources active.</p>
+             <p className="text-[10px] text-slate-300 mt-2">Solar & Wind sources active.</p>
           </div>
           <div className="bg-[#05070a] border border-white/5 rounded-lg p-4 flex flex-col justify-center">
-             <span className="text-[10px] font-mono text-slate-500 uppercase tracking-wider block mb-1">CO₂ Offset (Session)</span>
+             <span className="text-[10px] font-mono text-slate-300 uppercase tracking-wider block mb-1">CO₂ Offset (Session)</span>
              <div className="flex items-end gap-2">
                <span className="text-3xl font-black text-white">42.5</span>
-               <span className="text-xs text-slate-400 mb-1">tons</span>
+               <span className="text-xs text-slate-300 mb-1">tons</span>
              </div>
-             <p className="text-[10px] text-slate-400 mt-2">Emissions saved via smart transit.</p>
+             <p className="text-[10px] text-slate-300 mt-2">Emissions saved via smart transit.</p>
           </div>
         </div>
       </div>
@@ -724,20 +724,20 @@ export default function StaffDashboard({
               <Activity className="h-5 w-5 text-blue-400" />
               <span>Real-time Operations Node System Health Telemetry</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">Plotting the 6 core system performance metrics of our secure telemetry gateway node.</p>
+            <p className="text-xs text-slate-300 mt-0.5">Plotting the 6 core system performance metrics of our secure telemetry gateway node.</p>
           </div>
 
           <div className="grid grid-cols-3 gap-2 text-center text-[10px] font-mono">
             <div className="bg-[#05070a] border border-white/10 px-2 py-1 rounded">
-              <span className="text-slate-500 block uppercase font-bold">Latency</span>
+              <span className="text-slate-300 block uppercase font-bold">Latency</span>
               <span className="text-blue-400 font-black">{systemHealth.latency}ms</span>
             </div>
             <div className="bg-[#05070a] border border-white/10 px-2 py-1 rounded">
-              <span className="text-slate-500 block uppercase font-bold">Throughput</span>
+              <span className="text-slate-300 block uppercase font-bold">Throughput</span>
               <span className="text-blue-400 font-black">{systemHealth.throughput} r/s</span>
             </div>
             <div className="bg-[#05070a] border border-white/10 px-2 py-1 rounded">
-              <span className="text-slate-500 block uppercase font-bold">CPU Load</span>
+              <span className="text-slate-300 block uppercase font-bold">CPU Load</span>
               <span className="text-blue-400 font-black">{systemHealth.cpuUsage}%</span>
             </div>
           </div>
@@ -746,27 +746,27 @@ export default function StaffDashboard({
         {/* 6 Metric Panels Details */}
         <div className="grid grid-cols-2 sm:grid-cols-6 gap-3 mb-4 text-center">
           <div className="bg-[#05070a] border border-white/5 p-2 rounded">
-            <span className="text-[9px] text-slate-500 block font-mono uppercase font-semibold">1. Throughput</span>
+            <span className="text-[9px] text-slate-300 block font-mono uppercase font-semibold">1. Throughput</span>
             <span className="text-sm font-black text-white font-mono">{systemHealth.throughput} /s</span>
           </div>
           <div className="bg-[#05070a] border border-white/5 p-2 rounded">
-            <span className="text-[9px] text-slate-500 block font-mono uppercase font-semibold">2. Latency</span>
+            <span className="text-[9px] text-slate-300 block font-mono uppercase font-semibold">2. Latency</span>
             <span className="text-sm font-black text-white font-mono">{systemHealth.latency} ms</span>
           </div>
           <div className="bg-[#05070a] border border-white/5 p-2 rounded">
-            <span className="text-[9px] text-slate-500 block font-mono uppercase font-semibold">3. Error Rate</span>
+            <span className="text-[9px] text-slate-300 block font-mono uppercase font-semibold">3. Error Rate</span>
             <span className="text-sm font-black text-white font-mono">{(systemHealth.errorRate * 100).toFixed(3)} %</span>
           </div>
           <div className="bg-[#05070a] border border-white/5 p-2 rounded">
-            <span className="text-[9px] text-slate-500 block font-mono uppercase font-semibold">4. Uptime</span>
+            <span className="text-[9px] text-slate-300 block font-mono uppercase font-semibold">4. Uptime</span>
             <span className="text-sm font-black text-white font-mono">{systemHealth.uptime} s</span>
           </div>
           <div className="bg-[#05070a] border border-white/5 p-2 rounded">
-            <span className="text-[9px] text-slate-500 block font-mono uppercase font-semibold">5. Connections</span>
+            <span className="text-[9px] text-slate-300 block font-mono uppercase font-semibold">5. Connections</span>
             <span className="text-sm font-black text-white font-mono">{systemHealth.connectionCount}</span>
           </div>
           <div className="bg-[#05070a] border border-white/5 p-2 rounded">
-            <span className="text-[9px] text-slate-500 block font-mono uppercase font-semibold">6. CPU Load</span>
+            <span className="text-[9px] text-slate-300 block font-mono uppercase font-semibold">6. CPU Load</span>
             <span className="text-sm font-black text-white font-mono">{systemHealth.cpuUsage} %</span>
           </div>
         </div>
@@ -774,7 +774,7 @@ export default function StaffDashboard({
         {/* RECHARTS PLOT */}
         <div className="h-44 w-full bg-[#05070a] rounded-lg border border-white/5 p-2">
           {chartHistory.length === 0 ? (
-            <div className="h-full flex items-center justify-center text-slate-500 italic text-xs">
+            <div className="h-full flex items-center justify-center text-slate-300 italic text-xs">
               Initializing telemetry stream metrics...
             </div>
           ) : (
@@ -791,8 +791,8 @@ export default function StaffDashboard({
                   </linearGradient>
                 </defs>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" opacity={0.3} />
-                <XAxis dataKey="time" stroke="#64748b" fontSize={9} fontFamily="monospace" />
-                <YAxis stroke="#64748b" fontSize={9} fontFamily="monospace" />
+                <XAxis dataKey="time" stroke="#cbd5e1" fontSize={9} fontFamily="monospace" />
+                <YAxis stroke="#cbd5e1" fontSize={9} fontFamily="monospace" />
                 <Tooltip 
                   contentStyle={{ backgroundColor: "#05070a", borderColor: "rgba(255,255,255,0.1)", color: "#f8fafc" }}
                   labelStyle={{ fontFamily: "monospace", fontSize: "10px" }}
@@ -813,7 +813,7 @@ export default function StaffDashboard({
               <Database className="h-5 w-5 text-blue-400" />
               <span>Decrypted Audit Logs Compliance Register</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">Integrity-signed compliance events with real-time E2EE ciphertext diagnostics.</p>
+            <p className="text-xs text-slate-300 mt-0.5">Integrity-signed compliance events with real-time E2EE ciphertext diagnostics.</p>
           </div>
 
           <button
@@ -828,7 +828,7 @@ export default function StaffDashboard({
         {/* Logs Table */}
         <div className="overflow-x-auto rounded-lg border border-white/15 bg-[#05070a]">
           <table className="w-full text-left text-xs font-mono">
-            <thead className="bg-[#0a0d14] text-slate-400 border-b border-white/10">
+            <thead className="bg-[#0a0d14] text-slate-100 border-b border-white/10">
               <tr>
                 <th className="p-3">Timestamp</th>
                 <th className="p-3">Event Descriptor</th>
@@ -838,37 +838,37 @@ export default function StaffDashboard({
                 <th className="p-3 text-right">Plaintext Decrypt</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#0a0d14] text-slate-300">
+            <tbody className="divide-y divide-[#0a0d14] text-slate-200">
               {auditLogs.map((log) => (
                 <tr key={log.id} className="hover:bg-[#0a0d14]/40">
-                  <td className="p-3 whitespace-nowrap text-slate-500">
+                  <td className="p-3 whitespace-nowrap text-slate-200">
                     {new Date(log.timestamp).toLocaleTimeString()}
                   </td>
                   <td className="p-3 font-semibold text-white">
                     {log.event}
-                    <span className="block text-[10px] text-slate-500 font-normal mt-0.5 font-sans leading-relaxed">{log.details}</span>
+                    <span className="block text-[10px] text-slate-200 font-normal mt-0.5 font-sans leading-relaxed">{log.details}</span>
                   </td>
                   <td className="p-3">
-                    <span className="font-semibold text-slate-300">{log.operator}</span>
-                    <span className="block text-[10px] text-slate-500 font-bold uppercase">{log.role}</span>
+                    <span className="font-semibold text-slate-200">{log.operator}</span>
+                    <span className="block text-[10px] text-slate-200 font-bold uppercase">{log.role}</span>
                   </td>
-                  <td className="p-3 font-mono max-w-[140px] truncate text-slate-500" title={log.encryptedPayload}>
+                  <td className="p-3 font-mono max-w-[140px] truncate text-slate-200" title={log.encryptedPayload}>
                     {log.encryptedPayload}
                   </td>
-                  <td className="p-3 text-blue-300 font-bold">
+                  <td className="p-3 text-blue-200 font-bold">
                     sha2026_{log.integrityHash}
                   </td>
                   <td className="p-3 text-right">
                     <div className="flex flex-col items-end gap-1.5">
                       <button
                         onClick={() => toggleDecryptLog(log.id, log.encryptedPayload)}
-                        className="text-[10px] bg-[#0a0d14] border border-white/10 text-slate-400 hover:text-white px-2 py-1 rounded cursor-pointer"
+                        className="text-[10px] bg-[#0a0d14] border border-white/10 text-slate-200 hover:text-white px-2 py-1 rounded cursor-pointer"
                       >
                         {decryptedLogTexts[log.id] ? "Hide Plaintext" : "Decrypt E2EE"}
                       </button>
                       
                       {decryptedLogTexts[log.id] && (
-                        <span className="block text-[10px] bg-blue-950/20 border border-blue-900/60 text-blue-300 px-2 py-1 rounded max-w-[200px] break-all text-left animate-fade-in">
+                        <span className="block text-[10px] bg-blue-950/20 border border-blue-900/60 text-blue-200 px-2 py-1 rounded max-w-[200px] break-all text-left animate-fade-in">
                           {decryptedLogTexts[log.id]}
                         </span>
                       )}

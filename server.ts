@@ -12,6 +12,7 @@ const app = express();
 app.use(express.json());
 
 // 1. Rate Limiting setup (Secure by design)
+app.set("trust proxy", 1);
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100, // limit each IP to 100 requests per windowMs
