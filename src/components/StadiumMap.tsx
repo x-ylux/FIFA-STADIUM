@@ -190,61 +190,93 @@ export default function StadiumMap({
       {/* --- SECTORS (ANNULAR WEDGES) --- */}
       {/* North S1 (Inner Top) */}
       <path
+        role="button"
+        tabIndex={0}
+        aria-label="Select Sector 1"
+        onKeyDown={(e) => e.key === "Enter" && onSelectSector("S1")}
         d={getAnnularSectorPath(250, 200, 80, 115, 232, 308)}
         {...getSectorStyle(sectors[0])}
-        className="cursor-pointer transition-all duration-300 hover:brightness-110"
+        className="cursor-pointer transition-all duration-300 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-emerald-500"
         onClick={() => onSelectSector("S1")}
       />
       {/* North S2 (Outer Top) */}
       <path
+        role="button"
+        tabIndex={0}
+        aria-label="Select Sector 2"
+        onKeyDown={(e) => e.key === "Enter" && onSelectSector("S2")}
         d={getAnnularSectorPath(250, 200, 122, 160, 232, 308)}
         {...getSectorStyle(sectors[1])}
-        className="cursor-pointer transition-all duration-300 hover:brightness-110"
+        className="cursor-pointer transition-all duration-300 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-emerald-500"
         onClick={() => onSelectSector("S2")}
       />
 
       {/* East S3 (Inner Right) */}
       <path
+        role="button"
+        tabIndex={0}
+        aria-label="Select Sector 3"
+        onKeyDown={(e) => e.key === "Enter" && onSelectSector("S3")}
         d={getAnnularSectorPath(250, 200, 80, 115, -38, 38)}
         {...getSectorStyle(sectors[2])}
-        className="cursor-pointer transition-all duration-300 hover:brightness-110"
+        className="cursor-pointer transition-all duration-300 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-emerald-500"
         onClick={() => onSelectSector("S3")}
       />
       {/* East S4 (Outer Right) */}
       <path
+        role="button"
+        tabIndex={0}
+        aria-label="Select Sector 4"
+        onKeyDown={(e) => e.key === "Enter" && onSelectSector("S4")}
         d={getAnnularSectorPath(250, 200, 122, 160, -38, 38)}
         {...getSectorStyle(sectors[3])}
-        className="cursor-pointer transition-all duration-300 hover:brightness-110"
+        className="cursor-pointer transition-all duration-300 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-emerald-500"
         onClick={() => onSelectSector("S4")}
       />
 
       {/* South S5 (Inner Bottom) */}
       <path
+        role="button"
+        tabIndex={0}
+        aria-label="Select Sector 5"
+        onKeyDown={(e) => e.key === "Enter" && onSelectSector("S5")}
         d={getAnnularSectorPath(250, 200, 80, 115, 52, 128)}
         {...getSectorStyle(sectors[4])}
-        className="cursor-pointer transition-all duration-300 hover:brightness-110"
+        className="cursor-pointer transition-all duration-300 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-emerald-500"
         onClick={() => onSelectSector("S5")}
       />
       {/* South S5 (Outer Bottom) */}
       <path
+        role="button"
+        tabIndex={0}
+        aria-label="Select Sector 5 Outer"
+        onKeyDown={(e) => e.key === "Enter" && onSelectSector("S5")}
         d={getAnnularSectorPath(250, 200, 122, 160, 52, 128)}
         {...getSectorStyle(sectors[4])}
-        className="cursor-pointer transition-all duration-300 hover:brightness-110"
+        className="cursor-pointer transition-all duration-300 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-emerald-500"
         onClick={() => onSelectSector("S5")}
       />
 
       {/* West S6 (Inner Left) */}
       <path
+        role="button"
+        tabIndex={0}
+        aria-label="Select Sector 6"
+        onKeyDown={(e) => e.key === "Enter" && onSelectSector("S6")}
         d={getAnnularSectorPath(250, 200, 80, 115, 142, 218)}
         {...getSectorStyle(sectors[5])}
-        className="cursor-pointer transition-all duration-300 hover:brightness-110"
+        className="cursor-pointer transition-all duration-300 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-emerald-500"
         onClick={() => onSelectSector("S6")}
       />
       {/* West S6 (Outer Left) */}
       <path
+        role="button"
+        tabIndex={0}
+        aria-label="Select Sector 6 Outer"
+        onKeyDown={(e) => e.key === "Enter" && onSelectSector("S6")}
         d={getAnnularSectorPath(250, 200, 122, 160, 142, 218)}
         {...getSectorStyle(sectors[5])}
-        className="cursor-pointer transition-all duration-300 hover:brightness-110"
+        className="cursor-pointer transition-all duration-300 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-emerald-500"
         onClick={() => onSelectSector("S6")}
       />
 
@@ -256,10 +288,29 @@ export default function StadiumMap({
         };
         const pt = coords[alert.sectorId];
         if (!pt) return null;
+
+        const isCritical = alert.severity === "Critical";
+        const isWarning = alert.severity === "Warning";
+        const color = isCritical ? "#ef4444" : isWarning ? "#f59e0b" : "#3b82f6";
+        const textColorClass = isCritical ? "text-red-400" : isWarning ? "text-amber-400" : "text-blue-400";
+        const bgClass = isCritical ? "bg-red-950/80" : isWarning ? "bg-amber-950/80" : "bg-blue-950/80";
+
         return (
-          <g key={alert.id} className="pointer-events-none">
-            <circle cx={pt[0]} cy={pt[1]} r="14" fill="none" stroke="#ef4444" strokeWidth="2" className="animate-ping" style={{ transformOrigin: `${pt[0]}px ${pt[1]}px` }} />
-            <circle cx={pt[0]} cy={pt[1]} r="6" fill="#ef4444" />
+          <g key={alert.id} className="pointer-events-none transition-all z-50">
+            <circle cx={pt[0]} cy={pt[1]} r="16" fill="none" stroke={color} strokeWidth="2" className="animate-ping" style={{ transformOrigin: `${pt[0]}px ${pt[1]}px` }} />
+            <circle cx={pt[0]} cy={pt[1]} r="7" fill={color} stroke="#05070a" strokeWidth="2" />
+            
+            <foreignObject x={pt[0] - 70} y={pt[1] + 10} width="140" height="60" className="overflow-visible pointer-events-none">
+              <div className={`p-1.5 rounded border border-white/20 shadow-xl backdrop-blur-md text-center ${bgClass}`}>
+                <div className={`font-bold text-[9px] uppercase tracking-wider ${textColorClass} mb-0.5 flex items-center justify-center gap-1`}>
+                  {isCritical ? <Flame className="h-2.5 w-2.5" /> : isWarning ? <ShieldAlert className="h-2.5 w-2.5" /> : <div className="h-2.5 w-2.5 rounded-full bg-blue-400/20 flex items-center justify-center"><div className="h-1.5 w-1.5 rounded-full bg-blue-400" /></div>}
+                  {alert.severity} ISSUE
+                </div>
+                <div className="text-[8.5px] text-white/95 leading-tight line-clamp-2">
+                  {alert.message}
+                </div>
+              </div>
+            </foreignObject>
           </g>
         );
       })}

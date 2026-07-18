@@ -1,9 +1,10 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import { Sector, Transport, SafetyAlert, UserSession } from "../types";
 import { Send, Sparkles, Train, AlertTriangle, Key, ArrowRight, CheckCircle2, Languages, HelpCircle, Pocket, RefreshCw, Eye } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { encryptData } from "../lib/encryption";
 import StadiumMap from "./StadiumMap";
+import DOMPurify from "dompurify";
 
 interface FanPortalProps {
   sectors: Sector[];
@@ -234,17 +235,9 @@ export default function FanPortal({
       text: t.welcome,
       timestamp: new Date()
     }]);
-  }, [selectedLanguage]);
+  }, [selectedLanguage, t.welcome]);
 
-  useEffect(() => {
-    regenerateTicketPayload();
-  }, [ticketId, holderName, gateId, isVip]);
-
-  useEffect(() => {
-    chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [chatHistory, isAiLoading]);
-
-  const regenerateTicketPayload = () => {
+  const regenerateTicketPayload = useCallback(() => {
     const ticketObj = {
       tournament: "FIFA2026",
       ticketId,
@@ -256,7 +249,15 @@ export default function FanPortal({
     const ciphertext = encryptData(JSON.stringify(ticketObj));
     setEncryptedPayload(ciphertext);
     setBeamedSuccess(false);
-  };
+  }, [ticketId, holderName, gateId, isVip]);
+
+  useEffect(() => {
+    regenerateTicketPayload();
+  }, [regenerateTicketPayload]);
+
+  useEffect(() => {
+    chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [chatHistory, isAiLoading]);
 
   const handleBeamTicket = () => {
     onBeamTicketToStaff(encryptedPayload);
@@ -266,17 +267,18 @@ export default function FanPortal({
 
   const handleSendChat = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!chatInput.trim()) return;
+    const sanitizedInput = DOMPurify.sanitize(chatInput.trim());
+    if (!sanitizedInput) return;
 
     const userMsg: ChatMessage = {
       id: "u" + Date.now(),
       sender: "user",
-      text: chatInput,
+      text: sanitizedInput,
       timestamp: new Date()
     };
 
     setChatHistory(prev => [...prev, userMsg]);
-    const originalInput = chatInput;
+    const originalInput = sanitizedInput;
     setChatInput("");
     setIsAiLoading(true);
 
@@ -299,7 +301,7 @@ export default function FanPortal({
       const aiMsg: ChatMessage = {
         id: "ai" + Date.now(),
         sender: "ai",
-        text: data.success ? data.text : `⚠️ Assistant Node connection error: ${data.error || "Please try again later."}`,
+        text: data.success ? DOMPurify.sanitize(data.text) : `⚠️ Assistant Node connection error: ${data.error || "Please try again later."}`,
         timestamp: new Date()
       };
 
@@ -328,27 +330,28 @@ export default function FanPortal({
   return (
     <div className={`grid grid-cols-1 lg:grid-cols-12 gap-6 ${screenReaderMode ? 'contrast-125' : ''}`}>
       {/* ACCESSIBILITY & SOS CONTROLS */}
-      <div className="lg:col-span-12 flex flex-wrap items-center justify-between gap-3 mb-[-10px]">
+      <section aria-label="Emergency and Accessibility Controls" className="lg:col-span-12 flex flex-wrap items-center justify-between gap-3 mb-[-10px]">
         <button 
           onClick={() => alert("SOS Emergency Triggered! Broadcasting coordinates to Staff Command...")}
-          className="bg-red-600 hover:bg-red-500 text-white font-bold px-4 py-1.5 rounded-lg text-xs flex items-center gap-2 border border-red-500 shadow-[0_0_15px_rgba(220,38,38,0.5)] animate-pulse"
+          className="bg-red-600 hover:bg-red-500 text-white font-bold px-4 py-1.5 rounded-lg text-xs flex items-center gap-2 border border-red-500 shadow-[0_0_15px_rgba(220,38,38,0.5)] animate-pulse focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 focus:ring-offset-slate-950"
+          aria-label="Trigger SOS Emergency"
         >
-          <AlertTriangle className="h-4 w-4" />
+          <AlertTriangle className="h-4 w-4" aria-hidden="true" />
           SOS EMERGENCY
         </button>
 
-        <label className="flex items-center gap-1.5 cursor-pointer bg-[#0a0d14] border border-white/10 px-3 py-1.5 rounded-lg text-[10px] text-slate-100 font-mono">
+        <label className="flex items-center gap-1.5 cursor-pointer bg-[#0a0d14] border border-white/10 px-3 py-1.5 rounded-lg text-[10px] text-slate-100 font-mono hover:bg-slate-900 transition-colors">
           <input 
             type="checkbox"
             aria-label={t.srMode}
             checked={screenReaderMode}
             onChange={(e) => setScreenReaderMode(e.target.checked)}
-            className="accent-blue-500"
+            className="accent-blue-500 focus:ring-2 focus:ring-blue-500 h-3.5 w-3.5"
           />
-          <Eye className="h-3.5 w-3.5 text-blue-400" />
+          <Eye className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
           {t.srMode}
         </label>
-      </div>
+      </section>
 
       {/* LEFT: MAP & TRANSPORT PANELS */}
       <div className="lg:col-span-7 flex flex-col gap-6">
@@ -361,23 +364,23 @@ export default function FanPortal({
         />
 
         {/* Live Transport wait times */}
-        <div className="bg-[#0a0d14] border border-white/10 rounded-xl p-5 shadow-lg">
+        <section aria-labelledby="transport-heading" className="bg-[#0a0d14] border border-white/10 rounded-xl p-5 shadow-lg">
           <div className="flex items-center justify-between mb-4 border-b border-white/10 pb-3">
             <div>
-              <h3 className="text-md font-bold text-white flex items-center gap-2">
-                <Train className="h-5 w-5 text-blue-400" />
+              <h3 id="transport-heading" className="text-md font-bold text-white flex items-center gap-2">
+                <Train className="h-5 w-5 text-blue-400" aria-hidden="true" />
                 <span>{t.liveTransports}</span>
               </h3>
               <p className="text-xs text-slate-300 mt-0.5">{t.transportsDesc}</p>
             </div>
-            <span className="text-[10px] bg-[#05070a] border border-white/10 text-slate-300 font-mono py-1 px-2 rounded">
+            <span className="text-[10px] bg-[#05070a] border border-white/10 text-slate-300 font-mono py-1 px-2 rounded" aria-live="polite">
               {t.updatedLive}
             </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {transports.map((tr) => (
-              <div key={tr.id} className="bg-[#05070a] border border-white/5 rounded-lg p-3.5 flex flex-col justify-between">
+              <article key={tr.id} aria-label={`${tr.type} ${tr.line} status`} className="bg-[#05070a] border border-white/5 rounded-lg p-3.5 flex flex-col justify-between hover:bg-slate-900/50 transition-colors">
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <span className="text-xs font-mono bg-[#0a0d14] text-slate-100 px-2 py-0.5 rounded border border-white/10 uppercase font-semibold">
@@ -408,29 +411,29 @@ export default function FanPortal({
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-300 mt-1.5 italic font-sans leading-snug">{tr.statusText}</p>
-              </div>
+              </article>
             ))}
           </div>
-        </div>
+        </section>
       </div>
 
       {/* RIGHT: MULTILINGUAL CHAT & TICKET WALLET */}
       <div className="lg:col-span-5 flex flex-col gap-6">
         
         {/* MULTILINGUAL ASSISTANT */}
-        <div className="bg-[#0a0d14] border border-white/10 rounded-xl p-5 shadow-lg flex flex-col h-[480px]">
+        <section aria-labelledby="assistant-heading" className="bg-[#0a0d14] border border-white/10 rounded-xl p-5 shadow-lg flex flex-col h-[480px]">
           <div className="flex items-center justify-between mb-3 border-b border-white/10 pb-3">
             <div>
-              <h3 className="text-md font-bold text-white flex items-center gap-1.5">
-                <Sparkles className="h-4 w-4 text-blue-400" />
+              <h3 id="assistant-heading" className="text-md font-bold text-white flex items-center gap-1.5">
+                <Sparkles className="h-4 w-4 text-blue-400" aria-hidden="true" />
                 <span>{t.assistant}</span>
               </h3>
               <p className="text-xs text-slate-300 mt-0.5">{t.assistantDesc}</p>
             </div>
             
             {/* Language Selector */}
-            <div className="flex items-center gap-1.5 bg-[#05070a] px-2 py-1 rounded border border-white/10">
-              <Languages className="h-3.5 w-3.5 text-slate-300" />
+            <div className="flex items-center gap-1.5 bg-[#05070a] px-2 py-1 rounded border border-white/10 hover:border-slate-600 focus-within:ring-2 focus-within:ring-blue-500">
+              <Languages className="h-3.5 w-3.5 text-slate-300" aria-hidden="true" />
               <select
                 aria-label="Select Language"
                 value={selectedLanguage}
@@ -449,6 +452,7 @@ export default function FanPortal({
 
           {/* Chat Logs */}
           <div 
+            aria-live="polite"
             dir={selectedLanguage === 'Arabic' ? 'rtl' : 'ltr'} 
             className="flex-1 overflow-y-auto space-y-3 p-3 bg-[#05070a] rounded-lg border border-white/5 mb-3 text-xs"
           >
@@ -472,37 +476,41 @@ export default function FanPortal({
                 </div>
                 <span className="text-[9px] text-slate-300 font-mono mt-1">
                   {msg.timestamp.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                  <span className="sr-only"> ({msg.sender === 'user' ? 'You' : msg.sender === 'ai' ? 'AI' : 'System'})</span>
                 </span>
               </div>
             ))}
             {isAiLoading && (
-              <div className="flex items-center gap-2 text-slate-300 italic">
+              <div className="flex items-center gap-2 text-slate-300 italic" aria-label="AI is typing...">
                 <span className="h-2 w-2 rounded-full bg-blue-400 animate-bounce" />
                 <span className="h-2 w-2 rounded-full bg-blue-400 animate-bounce delay-100" />
                 <span className="h-2 w-2 rounded-full bg-blue-400 animate-bounce delay-200" />
-                <span>Gemini is generating dynamic translation and directions...</span>
+                <span aria-hidden="true">Gemini is generating dynamic translation and directions...</span>
               </div>
             )}
             <div ref={chatBottomRef} />
           </div>
 
           {/* Quick suggestions */}
-          <div className="flex flex-wrap gap-1.5 mb-3">
+          <div className="flex flex-wrap gap-1.5 mb-3" aria-label="Quick questions">
             <button
+              type="button"
               onClick={() => handleSuggestion("Where is the closest first aid station?")}
-              className="px-2 py-1 bg-[#05070a] border border-white/10 rounded-full text-[10px] text-slate-300 hover:text-white hover:border-white/20 transition cursor-pointer"
+              className="px-2 py-1 bg-[#05070a] border border-white/10 rounded-full text-[10px] text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-500"
             >
               First Aid?
             </button>
             <button
+              type="button"
               onClick={() => handleSuggestion("Are there any active crowd alerts?")}
-              className="px-2 py-1 bg-[#05070a] border border-white/10 rounded-full text-[10px] text-slate-300 hover:text-white hover:border-white/20 transition cursor-pointer"
+              className="px-2 py-1 bg-[#05070a] border border-white/10 rounded-full text-[10px] text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-500"
             >
               Crowd Alerts?
             </button>
             <button
+              type="button"
               onClick={() => handleSuggestion("Which shuttle route has the shortest wait?")}
-              className="px-2 py-1 bg-[#05070a] border border-white/10 rounded-full text-[10px] text-slate-300 hover:text-white hover:border-white/20 transition cursor-pointer"
+              className="px-2 py-1 bg-[#05070a] border border-white/10 rounded-full text-[10px] text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer focus:outline-none focus:ring-1 focus:ring-blue-500"
             >
               Shortest transit wait?
             </button>
@@ -523,21 +531,21 @@ export default function FanPortal({
               type="submit"
               aria-label={t.send}
               disabled={isAiLoading || !chatInput.trim()}
-              className="bg-blue-600 hover:bg-blue-500 disabled:bg-[#0a0d14] text-white rounded-lg px-3.5 flex items-center justify-center transition cursor-pointer"
+              className="bg-blue-600 hover:bg-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 focus:ring-offset-[#0a0d14] disabled:bg-[#0a0d14] disabled:opacity-50 text-white rounded-lg px-3.5 flex items-center justify-center transition cursor-pointer"
             >
-              <Send className="h-3.5 w-3.5" />
+              <Send className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </form>
-        </div>
+        </section>
 
         {/* E2EE DIGITAL TICKET WALLET */}
-        <div className="bg-[#0a0d14] border border-white/10 rounded-xl p-5 shadow-lg">
+        <section aria-labelledby="wallet-heading" className="bg-[#0a0d14] border border-white/10 rounded-xl p-5 shadow-lg">
           <div className="flex items-center gap-2 mb-4 border-b border-white/10 pb-3">
-            <div className="p-1.5 bg-blue-500/10 text-blue-400 rounded-lg">
+            <div className="p-1.5 bg-blue-500/10 text-blue-400 rounded-lg" aria-hidden="true">
               <Pocket className="h-5 w-5" />
             </div>
             <div>
-              <h3 className="text-md font-bold text-white leading-none">{t.ticketWallet}</h3>
+              <h3 id="wallet-heading" className="text-md font-bold text-white leading-none">{t.ticketWallet}</h3>
               <p className="text-xs text-slate-300 mt-1">{t.ticketDesc}</p>
             </div>
           </div>
@@ -545,33 +553,35 @@ export default function FanPortal({
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-[10px] font-mono text-slate-300 uppercase font-bold mb-1">Ticket Reference</label>
+                <label htmlFor="ticketId" className="block text-[10px] font-mono text-slate-300 uppercase font-bold mb-1">Ticket Reference</label>
                 <input
+                  id="ticketId"
                   type="text"
                   value={ticketId}
-                  onChange={(e) => setTicketId(e.target.value)}
-                  className="w-full bg-[#05070a] border border-white/10 rounded px-2.5 py-1.5 text-xs text-white font-mono"
+                  onChange={(e) => setTicketId(DOMPurify.sanitize(e.target.value))}
+                  className="w-full bg-[#05070a] border border-white/10 rounded px-2.5 py-1.5 text-xs text-white font-mono focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-mono text-slate-300 uppercase font-bold mb-1">{t.holder}</label>
+                <label htmlFor="holderName" className="block text-[10px] font-mono text-slate-300 uppercase font-bold mb-1">{t.holder}</label>
                 <input
+                  id="holderName"
                   type="text"
                   value={holderName}
-                  aria-label={t.holder}
-                  onChange={(e) => setHolderName(e.target.value)}
-                  className="w-full bg-[#05070a] border border-white/10 rounded px-2.5 py-1.5 text-xs text-white"
+                  onChange={(e) => setHolderName(DOMPurify.sanitize(e.target.value))}
+                  className="w-full bg-[#05070a] border border-white/10 rounded px-2.5 py-1.5 text-xs text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3 items-center">
               <div>
-                <label className="block text-[10px] font-mono text-slate-300 uppercase font-bold mb-1">Entrance Gate Code</label>
+                <label htmlFor="gateId" className="block text-[10px] font-mono text-slate-300 uppercase font-bold mb-1">Entrance Gate Code</label>
                 <select
+                  id="gateId"
                   value={gateId}
-                  onChange={(e) => setGateId(e.target.value)}
-                  className="w-full bg-[#05070a] border border-white/10 rounded px-2 py-1.5 text-xs text-slate-300 focus:outline-none cursor-pointer"
+                  onChange={(e) => setGateId(DOMPurify.sanitize(e.target.value))}
+                  className="w-full bg-[#05070a] border border-white/10 rounded px-2 py-1.5 text-xs text-slate-300 focus:outline-none focus:ring-1 focus:ring-blue-500 cursor-pointer"
                 >
                   <option value="NORTH-GATE-A">North Gate A (Lower)</option>
                   <option value="EAST-GATE-C">East Gate C (GA)</option>
@@ -584,9 +594,8 @@ export default function FanPortal({
                   type="checkbox"
                   id="isVip"
                   checked={isVip}
-                  aria-label={t.vip}
                   onChange={(e) => setIsVip(e.target.checked)}
-                  className="accent-blue-500 h-4 w-4 rounded bg-[#05070a] border-white/10 cursor-pointer"
+                  className="accent-blue-500 h-4 w-4 rounded bg-[#05070a] border-white/10 cursor-pointer focus:ring-2 focus:ring-blue-500"
                 />
                 <label htmlFor="isVip" className="text-xs text-slate-300 select-none cursor-pointer">
                   {t.vip}
@@ -598,20 +607,22 @@ export default function FanPortal({
             <div className="bg-[#05070a] rounded-lg p-3 border border-white/5 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-mono text-slate-300 font-bold uppercase flex items-center gap-1">
-                  <Key className="h-3.5 w-3.5 text-blue-400" />
+                  <Key className="h-3.5 w-3.5 text-blue-400" aria-hidden="true" />
                   <span>{t.payload}</span>
                 </span>
                 <button
+                  type="button"
                   onClick={regenerateTicketPayload}
-                  className="text-[10px] text-blue-400 hover:text-blue-200 flex items-center gap-1 font-mono cursor-pointer"
+                  className="text-[10px] text-blue-400 hover:text-blue-200 focus:outline-none focus:ring-2 focus:ring-blue-500 rounded flex items-center gap-1 font-mono cursor-pointer"
+                  aria-label="Refresh Cipher"
                 >
-                  <RefreshCw className="h-3 w-3" />
+                  <RefreshCw className="h-3 w-3" aria-hidden="true" />
                   <span>Refresh Cipher</span>
                 </button>
               </div>
               
               <div className="bg-[#0a0d14] rounded p-2 border border-white/10">
-                <p className="text-[10px] font-mono text-slate-100 break-all leading-relaxed max-h-[48px] overflow-y-auto">
+                <p className="text-[10px] font-mono text-slate-100 break-all leading-relaxed max-h-[48px] overflow-y-auto" aria-label="Encrypted Data Payload">
                   {encryptedPayload}
                 </p>
               </div>
@@ -620,26 +631,26 @@ export default function FanPortal({
             <button
               onClick={handleBeamTicket}
               aria-label={t.beam}
-              className={`w-full font-medium rounded-lg py-2.5 text-xs transition-all flex items-center justify-center gap-2 border cursor-pointer ${
+              className={`w-full font-medium rounded-lg py-2.5 text-xs transition-all flex items-center justify-center gap-2 border cursor-pointer focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[#0a0d14] ${
                 beamedSuccess 
-                  ? "bg-blue-950/20 border-blue-500 text-blue-200 shadow-md shadow-blue-500/5"
-                  : "bg-blue-600 border-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-600/10"
+                  ? "bg-blue-950/20 border-blue-500 text-blue-200 shadow-md shadow-blue-500/5 focus:ring-blue-500"
+                  : "bg-blue-600 border-blue-600 text-white hover:bg-blue-500 shadow-lg shadow-blue-600/10 focus:ring-blue-500"
               }`}
             >
               {beamedSuccess ? (
                 <>
-                  <CheckCircle2 className="h-4 w-4" />
+                  <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
                   <span>{t.beamed}</span>
                 </>
               ) : (
                 <>
                   <span>{t.beam}</span>
-                  <ArrowRight className="h-4 w-4" />
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </>
               )}
             </button>
           </div>
-        </div>
+        </section>
 
       </div>
     </div>

@@ -296,7 +296,7 @@ describe('StaffDashboard Component', () => {
   test('submits query to Ops Copilot successfully', async () => {
     const fetchSpy = vi.spyOn(global, 'fetch').mockImplementation(() =>
       Promise.resolve({
-        json: () => Promise.resolve({ reply: "Copilot Response: Redirecting fans to North Gate." })
+        json: () => Promise.resolve({ success: true, reply: "Copilot Response: Redirecting fans to North Gate." })
       } as any)
     );
 
@@ -322,7 +322,7 @@ describe('StaffDashboard Component', () => {
     const input = screen.getByPlaceholderText('Ask Ops Copilot...');
     fireEvent.change(input, { target: { value: "Where is the bottleneck?" } });
 
-    const submitBtn = screen.getByRole('button', { name: '' }); // Submit button has Send icon, no text label
+    const submitBtn = screen.getByRole('button', { name: 'Send to Ops Copilot' }); // Submit button has Send icon, no text label
     fireEvent.submit(submitBtn);
 
     await waitFor(() => {
